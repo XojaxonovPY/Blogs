@@ -1,0 +1,52 @@
+package db
+
+import (
+	"time"
+
+	"gorm.io/driver/mysql"
+	"gorm.io/driver/sqlite"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
+)
+
+var DB *gorm.DB
+
+func ConnectionDB(dsn *string) (*gorm.DB, error) {
+	var dialector gorm.Dialector
+	var logging = logger.Default.LogMode(logger.Info)
+	if dsn != nil {
+		dialector = mysql.Open(*dsn)
+	} else {
+		dialector = sqlite.Open("test.db")
+	}
+	database, err := gorm.Open(dialector, &gorm.Config{Logger: logging, TranslateError: true})
+	if err != nil {
+		return nil, err
+	}
+	sqlDB, err := database.DB()
+	if err != nil {
+		return nil, err
+	}
+	if err := database.Use(&ErrorTranslatorPlugin{}); err != nil {
+		return nil, err
+	}
+
+	sqlDB.SetMaxIdleConns(10)
+	sqlDB.SetMaxOpenConns(100)
+	sqlDB.SetConnMaxLifetime(time.Hour)
+	err = database.AutoMigrate(&User{}, &City{}, &Follow{}, &Badge{}, &Notification{}, &Session{})
+	if err != nil {
+		return nil, err
+	}
+	DB = database
+	return DB, nil
+}
+
+type IdColum struct {
+	Id uint `gorm:"primaryKey;autoIncrement" json:"id"`
+}
+
+type TimeColumns struct {
+	CreatedAt time.Time `gorm:"autoCreateTime" json:"created_at"`
+	UpdatedAt time.Time `gorm:"autoUpdateTime" json:"updated_at"`
+}

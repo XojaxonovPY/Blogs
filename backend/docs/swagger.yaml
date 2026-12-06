@@ -1,0 +1,221 @@
+definitions:
+  db.Badge:
+    properties:
+      description:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      users:
+        items:
+          $ref: '#/definitions/db.User'
+        type: array
+    type: object
+  db.City:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  db.RoleType:
+    enum:
+    - admin
+    - client
+    type: string
+    x-enum-varnames:
+    - Admin
+    - Client
+  db.User:
+    properties:
+      badges:
+        items:
+          $ref: '#/definitions/db.Badge'
+        type: array
+      bio:
+        type: string
+      city:
+        $ref: '#/definitions/db.City'
+      city_id:
+        type: integer
+      created_at:
+        type: string
+      email:
+        type: string
+      first_name:
+        type: string
+      id:
+        type: integer
+      last_login:
+        type: string
+      last_name:
+        type: string
+      password:
+        type: string
+      reputation:
+        type: integer
+      role:
+        $ref: '#/definitions/db.RoleType'
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+  schema.LoginResponseSchema:
+    properties:
+      access_token:
+        type: string
+      refresh_token:
+        type: string
+      type:
+        type: string
+    type: object
+  schema.LoginSchema:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  schema.RegisterSchema:
+    properties:
+      email:
+        type: string
+      first_name:
+        type: string
+      last_name:
+        type: string
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  schema.VerifyCodeSchema:
+    properties:
+      code:
+        type: string
+    required:
+    - code
+    type: object
+info:
+  contact: {}
+paths:
+  /api/v1/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.LoginSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.LoginResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      tags:
+      - Auth
+  /api/v1/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.VerifyCodeSchema'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/db.User'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      tags:
+      - Auth
+  /api/v1/send/verify/code:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.RegisterSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      tags:
+      - Auth
+swagger: "2.0"
