@@ -23,15 +23,15 @@ type User struct {
 	FirstName  *string    `gorm:"type:varchar(64)" json:"first_name,omitempty"`
 	LastName   *string    `gorm:"type:varchar(64)" json:"last_name,omitempty"`
 	Username   string     `gorm:"type:varchar(64);unique;not null" json:"username"`
-	Email      string     `gorm:"type:varchar(125)unique;not null" json:"email"`
-	Password   string     `gorm:"type:varchar(128)" json:"password"`
-	Bio        *string    `gorm:"type:text" json:"bio,omitempty"`
-	Reputation uint32     `gorm:"default:0" json:"reputation"`
-	Role       RoleType   `gorm:"type:char(36);index" json:"role"`
-	LastLogin  *time.Time `gorm:"type:timestamp" json:"last_login"`
-	CityID     *uint      `gorm:"index" json:"city_id"`
-	City       *City      `gorm:"foreignKey:CityID;constraint:OnDelete:SET NULL" json:"city,omitempty"`
-	Badges     []*Badge   `gorm:"many2many:user_badges;constraint:OnDelete:CASCADE;" json:"badges"`
+	Email      string     `gorm:"type:varchar(125);unique;not null" json:"email"`
+	Password   string     `gorm:"type:varchar(128);not null" json:"password"`
+	Bio        *string    `gorm:"type:text"`
+	Reputation uint32     `gorm:"default:0"`
+	Role       RoleType   `gorm:"type:char(36);index;default:'client'"`
+	LastLogin  *time.Time `gorm:"type:timestamp;not null"`
+	CityID     *uint      `gorm:"index"`
+	City       *City      `gorm:"foreignKey:CityID;constraint:OnDelete:SET NULL"`
+	Badges     []*Badge   `gorm:"many2many:user_badges;constraint:OnDelete:CASCADE;"`
 }
 
 type City struct {
@@ -46,9 +46,9 @@ func (City) TableName() string {
 type Follow struct {
 	IdColum
 	TimeColumns
-	FollowerID  uint  `gorm:"not null" json:"follower_id"`
+	FollowerID  uint  `gorm:"not null;uniqueIndex" json:"follower_id"`
 	Follower    *User `gorm:"foreignKey:FollowerID;constraint:OnDelete:CASCADE" json:"follower,omitempty"`
-	FollowingID uint  `gorm:"not null" json:"following_id"`
+	FollowingID uint  `gorm:"not null;uniqueIndex" json:"following_id"`
 	Following   *User `gorm:"foreignKey:FollowingID;constraint:OnDelete:CASCADE" json:"following,omitempty"`
 }
 
@@ -62,10 +62,10 @@ type Badge struct {
 type Notification struct {
 	IdColum
 	TimeColumns
-	ReceiptID uint             `gorm:"not null" json:"follower_id"`
-	Receipt   *User            `gorm:"foreignKey:ReceiptID;constraint:OnDelete:CASCADE" json:"follower,omitempty"`
-	SenderID  uint             `gorm:"not null" json:"following_id"`
-	Sender    *User            `gorm:"foreignKey:SenderID;constraint:OnDelete:CASCADE" json:"following,omitempty"`
+	ReceiptID uint             `gorm:"not null" json:"receipt_id"`
+	Receipt   *User            `gorm:"foreignKey:ReceiptID;constraint:OnDelete:CASCADE" json:"receipt,omitempty"`
+	SenderID  uint             `gorm:"not null" json:"sender_id"`
+	Sender    *User            `gorm:"foreignKey:SenderID;constraint:OnDelete:CASCADE" json:"sender,omitempty"`
 	Type      NotificationType `gorm:"type:char(36)" json:"notification_type"`
 	Message   string           `gorm:"type:varchar(355)" json:"message"`
 	IsRead    bool             `gorm:"default:false" json:"is_read"`

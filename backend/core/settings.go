@@ -21,12 +21,12 @@ type Config struct {
 	SecretKey          string
 }
 
-const secretKey = "629c7d363ffa1562c4fbe09742653d9ccf149621cb662bf69746a6e6476eff63"
-
 type TokenTime struct {
 	AccessTokenTime  int
 	RefreshTokenTime int
 }
+
+const secretKey = "629c7d363ffa1562c4fbe09742653d9ccf149621cb662bf69746a6e6476eff63"
 
 func getEnv(key string, defaultValue string) string {
 	value := os.Getenv(key)
@@ -37,14 +37,12 @@ func getEnv(key string, defaultValue string) string {
 }
 func LoadConfig() *Config {
 	_ = godotenv.Load()
-	var dbPath string = fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=%s TimeZone=%s",
-		getEnv("DB_HOST", "localhost"),
-		getEnv("DB_USER", "postgres"),
+	var dbPath string = fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local",
+		getEnv("DB_USER", "root"),
 		getEnv("DB_PASSWORD", "password"),
-		getEnv("DB_NAME", "deribit_db"),
-		getEnv("DB_PORT", "5432"),
-		getEnv("DB_SSL", "disable"),
-		getEnv("DB_TIMEZONE", "Asia/Tashkent"),
+		getEnv("DB_HOST", "localhost"),
+		getEnv("DB_PORT", "3306"),
+		getEnv("DB_NAME", "blog_db"),
 	)
 	config := &Config{
 		DBUrl:              dbPath,
@@ -71,10 +69,10 @@ func LoadTokenTime() *TokenTime {
 		refreshTime = 7
 	}
 
-	cfg := TokenTime{
+	cfg := &TokenTime{
 		AccessTokenTime:  accessTime,
 		RefreshTokenTime: refreshTime,
 	}
-	return &cfg
+	return cfg
 
 }

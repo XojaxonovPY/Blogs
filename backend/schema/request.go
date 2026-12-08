@@ -1,8 +1,8 @@
 package schema
 
 type BaseAuth struct {
-	Email    string `json:"email" binding:"required" binding:"email"`
-	Password string `json:"password" binding:"required" binding:"min=5" binding:"max=20"`
+	Email    string `json:"email" binding:"required,email"`
+	Password string `json:"password" binding:"required,min=4,max=20"`
 }
 type RegisterSchema struct {
 	BaseAuth

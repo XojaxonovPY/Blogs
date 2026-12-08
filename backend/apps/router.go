@@ -1,12 +1,30 @@
 package apps
 
-import "github.com/gin-gonic/gin"
+import (
+	"backend/service"
 
-func RegisterRouters(app *gin.Engine) {
-	router_public := app.Group("api/v1")
+	"github.com/gin-gonic/gin"
+	"github.com/redis/go-redis/v9"
+	"gorm.io/gorm"
+)
+
+type BaseHandler struct {
+	DB *gorm.DB
+}
+
+func RegisterRouters(
+	app *gin.Engine,
+	base *BaseHandler,
+	rdb *redis.Client,
+	tokenService *service.TokenService,
+	emailService *service.EmailService,
+) {
+	authHandler := NewAuthHandler(base, rdb, tokenService, emailService)
+
+	routerPublic := app.Group("api/v1")
 	{
-		router_public.POST("/send/verify/code", VerifyCodeHandler)
-		router_public.POST("/login/", LoginHandler)
-		router_public.POST("/register/", RegisterHandler)
+		routerPublic.POST("/send/verify/code", authHandler.VerifyCodeHandler)
+		routerPublic.POST("/login", authHandler.LoginHandler)
+		routerPublic.POST("/register", authHandler.RegisterHandler)
 	}
 }

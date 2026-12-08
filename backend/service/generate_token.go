@@ -1,7 +1,6 @@
 package service
 
 import (
-	"backend/core"
 	"errors"
 	"fmt"
 	"time"
@@ -9,42 +8,52 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-var secretKey string = core.LoadConfig().SecretKey
-var AccessTokenTime int = core.LoadTokenTime().AccessTokenTime
-var RefreshTokenTime int = core.LoadTokenTime().RefreshTokenTime
+type TokenService struct {
+	secretKey        []byte
+	accessTokenTime  int
+	refreshTokenTime int
+}
+
+func NewTokenService(secretKey string, accessTokenTime, refreshTokenTime int) *TokenService {
+	return &TokenService{
+		secretKey:        []byte(secretKey),
+		accessTokenTime:  accessTokenTime,
+		refreshTokenTime: refreshTokenTime,
+	}
+}
 
 type CustomClaims struct {
 	UserID uint `json:"user_id"`
 	jwt.RegisteredClaims
 }
 
-func CreateToken(userID uint, expireTime int) (string, error) {
+func (s *TokenService) CreateToken(userID uint, expireTime int) (string, error) {
 	claims := CustomClaims{
 		UserID:    userID,
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Duration(expireTime) * 24 * time.Hour)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString([]byte(secretKey))
+	return token.SignedString(s.secretKey)
 }
 
-func CreateAccessToken(userID uint) (string, error) {
-	return CreateToken(userID, AccessTokenTime)
+func (s *TokenService) CreateAccessToken(userID uint) (string, error) {
+	return s.CreateToken(userID, s.accessTokenTime)
 }
 
-func CreateRefreshToken(userID uint) (string, error) {
-	return CreateToken(userID, RefreshTokenTime)
+func (s *TokenService) CreateRefreshToken(userID uint) (string, error) {
+	return s.CreateToken(userID, s.refreshTokenTime)
 }
-func getSigningToken(token *jwt.Token) (any, error) {
+
+func (s *TokenService) getSigningToken(token *jwt.Token) (any, error) {
 	if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 		return nil, fmt.Errorf("kutilmagan imzo algoritmi: %v", token.Header["alg"])
 	}
-	return secretKey, nil
+	return s.secretKey, nil
 }
 
-func VerifyToken(tokenString string) (*CustomClaims, error) {
-	token, err := jwt.ParseWithClaims(tokenString, &CustomClaims{}, getSigningToken)
-
+func (s *TokenService) VerifyToken(tokenString string) (*CustomClaims, error) {
+	token, err := jwt.ParseWithClaims(tokenString, &CustomClaims{}, s.getSigningToken)
 	if err != nil {
 		return nil, err
 	}

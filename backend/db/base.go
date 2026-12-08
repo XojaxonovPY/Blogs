@@ -9,8 +9,6 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-var DB *gorm.DB
-
 func ConnectionDB(dsn *string) (*gorm.DB, error) {
 	var dialector gorm.Dialector
 	var logging = logger.Default.LogMode(logger.Info)
@@ -38,8 +36,7 @@ func ConnectionDB(dsn *string) (*gorm.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	DB = database
-	return DB, nil
+	return database, nil
 }
 
 type IdColum struct {

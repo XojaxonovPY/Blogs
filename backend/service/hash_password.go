@@ -1,7 +1,7 @@
 package service
 
 import (
-	"log"
+	"log/slog"
 	"runtime"
 
 	"github.com/alexedwards/argon2id"
@@ -18,7 +18,7 @@ var customParams = &argon2id.Params{
 func GeneratePassword(password string) (string, error) {
 	hash, err := argon2id.CreateHash(password, customParams)
 	if err != nil {
-		log.Fatal(err)
+		slog.Error(err.Error())
 	}
 	return hash, err
 }
@@ -26,7 +26,7 @@ func GeneratePassword(password string) (string, error) {
 func CheckPassword(originalPassword, hashPassword string) (bool, error) {
 	match, err := argon2id.ComparePasswordAndHash(originalPassword, hashPassword)
 	if err != nil {
-		log.Fatal(err)
+		slog.Error(err.Error())
 	}
 	return match, err
 }
