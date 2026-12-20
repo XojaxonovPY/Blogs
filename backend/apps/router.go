@@ -1,6 +1,7 @@
 package apps
 
 import (
+	"backend/middleware"
 	"backend/service"
 
 	"github.com/gin-gonic/gin"
@@ -20,11 +21,18 @@ func RegisterRouters(
 	emailService *service.EmailService,
 ) {
 	authHandler := NewAuthHandler(base, rdb, tokenService, emailService)
-
+	userHandler := NewUserHandler(base)
+	authMiddleware := middleware.NewMiddleware(tokenService)
 	routerPublic := app.Group("api/v1")
 	{
 		routerPublic.POST("/send/verify/code", authHandler.VerifyCodeHandler)
 		routerPublic.POST("/login", authHandler.LoginHandler)
 		routerPublic.POST("/register", authHandler.RegisterHandler)
+	}
+	routerProtected := app.Group("api/v1")
+	routerProtected.Use(authMiddleware.AuthMiddleware())
+	{
+		routerProtected.GET("/user", userHandler.GetUserHandler)
+		routerProtected.POST("/change/password", userHandler.ChangePasswordHandler)
 	}
 }

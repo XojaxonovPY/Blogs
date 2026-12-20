@@ -35,6 +35,9 @@ func setupCORS(app *gin.Engine) {
 	}))
 }
 
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
 func getSwagger(app *gin.Engine) {
 	docs.SwaggerInfo.Title = "Blog API"
 	docs.SwaggerInfo.Description = "Blog API"

@@ -1,5 +1,9 @@
 package schema
 
+import (
+	"errors"
+)
+
 type BaseAuth struct {
 	Email    string `json:"email" binding:"required,email"`
 	Password string `json:"password" binding:"required,min=4,max=20"`
@@ -17,4 +21,17 @@ type LoginSchema struct {
 
 type VerifyCodeSchema struct {
 	Code string `json:"code" binding:"required"`
+}
+
+type ChangePasswordSchema struct {
+	OldPassword    string `json:"old_password" binding:"required,min=4,max=20"`
+	NewPassword    string `json:"new_password" binding:"required,min=4,max=20"`
+	VerifyPassword string `json:"verify_password" binding:"required,min=4,max=20"`
+}
+
+func (c *ChangePasswordSchema) ValidatePassword() (err error) {
+	if c.NewPassword != c.VerifyPassword {
+		return errors.New("incorrect passwords")
+	}
+	return nil
 }

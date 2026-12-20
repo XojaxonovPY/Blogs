@@ -1,4 +1,23 @@
 definitions:
+  schema.ChangePasswordSchema:
+    properties:
+      new_password:
+        maxLength: 20
+        minLength: 4
+        type: string
+      old_password:
+        maxLength: 20
+        minLength: 4
+        type: string
+      verify_password:
+        maxLength: 20
+        minLength: 4
+        type: string
+    required:
+    - new_password
+    - old_password
+    - verify_password
+    type: object
   schema.LoginSchema:
     properties:
       email:
@@ -82,6 +101,36 @@ definitions:
 info:
   contact: {}
 paths:
+  /api/v1/change/password:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.ChangePasswordSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - User
   /api/v1/login:
     post:
       consumes:
@@ -174,4 +223,26 @@ paths:
             $ref: '#/definitions/schema.MessageResponseSchema'
       tags:
       - Auth
+  /api/v1/user:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.UserResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - User
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"

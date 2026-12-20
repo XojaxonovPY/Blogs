@@ -1,0 +1,111 @@
+package apps
+
+import (
+	"backend/db"
+	"backend/schema"
+	"backend/service"
+	"log/slog"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+type UserHandler struct {
+	Base *BaseHandler
+}
+
+func NewUserHandler(base *BaseHandler) *UserHandler {
+	return &UserHandler{Base: base}
+}
+
+// GetUserHandler godoc
+// @Tags         User
+// @Produce      json
+// @Security 	 BearerAuth
+// @Success      200 {object} schema.UserResponseSchema
+// @Failure      404 {object} schema.MessageResponseSchema
+// @Router 		 /api/v1/user [get]
+func (u *UserHandler) GetUserHandler(c *gin.Context) {
+	userId, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusNotFound, schema.MessageResponseSchema{Status: false, Message: "User id not found"})
+		return
+	}
+	var userObj = &db.User{}
+	if err := u.Base.DB.Where("id = ?", userId).First(userObj).Error; err != nil {
+		_ = c.Error(err)
+		return
+	}
+	userData := &schema.UserResponseSchema{
+		Id:         userObj.Id,
+		Username:   userObj.Username,
+		Email:      userObj.Email,
+		FirstName:  userObj.FirstName,
+		LastName:   userObj.LastName,
+		Bio:        userObj.Bio,
+		Reputation: userObj.Reputation,
+		Role:       string(userObj.Role),
+	}
+	c.JSON(http.StatusOK, userData)
+}
+
+// ChangePasswordHandler godoc
+// @Tags         User
+// @Accept 		 json
+// @Produce      json
+// @Param        request body schema.ChangePasswordSchema true "Body"
+// @Security 	 BearerAuth
+// @Success      200 {object} schema.MessageResponseSchema
+// @Failure      404 {object} schema.MessageResponseSchema
+// @Failure      500 {object} schema.MessageResponseSchema
+// @Router 		 /api/v1/change/password [post]
+func (u *UserHandler) ChangePasswordHandler(c *gin.Context) {
+	payload := &schema.ChangePasswordSchema{}
+	userId, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusNotFound, schema.MessageResponseSchema{Status: false, Message: "User id not found"})
+		return
+	}
+	if err := c.ShouldBindJSON(payload); err != nil {
+		slog.Error(err.Error())
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
+		return
+	}
+	hashPassword, err := service.GeneratePassword(payload.NewPassword)
+	if err != nil {
+		slog.Error(err.Error())
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: "Error generating password"})
+		return
+	}
+	user := &db.User{}
+	if err := u.Base.DB.Where("id = ?", userId).First(user).Error; err != nil {
+		slog.Error(err.Error())
+		_ = c.Error(err)
+		return
+	}
+	match, err := service.CheckPassword(payload.OldPassword, user.Password)
+	if err != nil {
+		slog.Error(err.Error())
+		c.JSON(
+			http.StatusInternalServerError,
+			schema.MessageResponseSchema{Status: false, Message: "Problem checking password"},
+		)
+		return
+	}
+	if !match {
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: "Password does not match"})
+		return
+	}
+	if err := payload.ValidatePassword(); err != nil {
+		slog.Error(err.Error())
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
+		return
+	}
+	res := u.Base.DB.Model(user).Updates(db.User{Password: hashPassword})
+	if res.Error != nil {
+		slog.Error(res.Error.Error())
+		_ = c.Error(err)
+		return
+	}
+	c.JSON(http.StatusOK, schema.MessageResponseSchema{Status: true, Message: "Password updated"})
+}

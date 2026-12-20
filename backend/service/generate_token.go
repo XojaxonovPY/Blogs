@@ -3,6 +3,7 @@ package service
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -47,7 +48,10 @@ func (s *TokenService) CreateRefreshToken(userID uint) (string, error) {
 
 func (s *TokenService) getSigningToken(token *jwt.Token) (any, error) {
 	if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-		return nil, fmt.Errorf("kutilmagan imzo algoritmi: %v", token.Header["alg"])
+
+		err := fmt.Sprintf("unexpected signature algorithm: %v", token.Header["alg"])
+		slog.Error(err)
+		return nil, errors.New(err)
 	}
 	return s.secretKey, nil
 }
@@ -55,12 +59,16 @@ func (s *TokenService) getSigningToken(token *jwt.Token) (any, error) {
 func (s *TokenService) VerifyToken(tokenString string) (*CustomClaims, error) {
 	token, err := jwt.ParseWithClaims(tokenString, &CustomClaims{}, s.getSigningToken)
 	if err != nil {
+		if errors.Is(err, jwt.ErrTokenExpired) {
+			slog.Error(err.Error())
+			return nil, errors.New("token expired")
+		}
+		slog.Error(err.Error())
 		return nil, err
 	}
 
 	if claims, ok := token.Claims.(*CustomClaims); ok && token.Valid {
 		return claims, nil
 	}
-
-	return nil, errors.New("yaroqsiz token")
+	return nil, errors.New("unusable token")
 }

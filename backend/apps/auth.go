@@ -22,7 +22,9 @@ type AuthHandler struct {
 	EmailService *service.EmailService
 }
 
-func NewAuthHandler(base *BaseHandler, rdb *redis.Client, tokenService *service.TokenService, emailService *service.EmailService) *AuthHandler {
+func NewAuthHandler(
+	base *BaseHandler, rdb *redis.Client, tokenService *service.TokenService,
+	emailService *service.EmailService) *AuthHandler {
 	return &AuthHandler{
 		BaseHandler:  *base,
 		RDB:          rdb,
