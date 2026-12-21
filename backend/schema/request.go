@@ -29,6 +29,10 @@ type ChangePasswordSchema struct {
 	VerifyPassword string `json:"verify_password" binding:"required,min=4,max=20"`
 }
 
+type FollowerRequestSchema struct {
+	Following uint `json:"following" binding:"required"`
+}
+
 func (c *ChangePasswordSchema) ValidatePassword() (err error) {
 	if c.NewPassword != c.VerifyPassword {
 		return errors.New("incorrect passwords")

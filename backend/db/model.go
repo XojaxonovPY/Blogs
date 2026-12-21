@@ -46,10 +46,10 @@ func (City) TableName() string {
 type Follow struct {
 	IdColum
 	TimeColumns
-	FollowerID  uint  `gorm:"not null;uniqueIndex" json:"follower_id"`
-	Follower    *User `gorm:"foreignKey:FollowerID;constraint:OnDelete:CASCADE" json:"follower,omitempty"`
-	FollowingID uint  `gorm:"not null;uniqueIndex" json:"following_id"`
-	Following   *User `gorm:"foreignKey:FollowingID;constraint:OnDelete:CASCADE" json:"following,omitempty"`
+	FollowerID  uint  `gorm:"not null;index"`
+	Follower    *User `gorm:"foreignKey:FollowerID;constraint:OnDelete:CASCADE"`
+	FollowingID uint  `gorm:"not null;index"`
+	Following   *User `gorm:"foreignKey:FollowingID;constraint:OnDelete:CASCADE"`
 }
 
 type Badge struct {

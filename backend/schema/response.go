@@ -27,3 +27,7 @@ type MessageResponseSchema struct {
 	Status  bool
 	Message string
 }
+
+type FollowerResponseSchema struct {
+	Users []UserResponseSchema `json:"users"`
+}

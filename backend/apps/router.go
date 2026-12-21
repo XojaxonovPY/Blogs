@@ -22,6 +22,7 @@ func RegisterRouters(
 ) {
 	authHandler := NewAuthHandler(base, rdb, tokenService, emailService)
 	userHandler := NewUserHandler(base)
+	followHandler := NewFollowHandler(base)
 	authMiddleware := middleware.NewMiddleware(tokenService)
 	routerPublic := app.Group("api/v1")
 	{
@@ -34,5 +35,7 @@ func RegisterRouters(
 	{
 		routerProtected.GET("/user", userHandler.GetUserHandler)
 		routerProtected.POST("/change/password", userHandler.ChangePasswordHandler)
+		routerProtected.POST("/create/follower", followHandler.CreateFollowerHandler)
+		routerProtected.GET("/get/followers", followHandler.GetFollowersHandler)
 	}
 }
