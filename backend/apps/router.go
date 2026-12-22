@@ -37,5 +37,6 @@ func RegisterRouters(
 		routerProtected.POST("/change/password", userHandler.ChangePasswordHandler)
 		routerProtected.POST("/create/follower", followHandler.CreateFollowerHandler)
 		routerProtected.GET("/get/followers", followHandler.GetFollowersHandler)
+		routerProtected.DELETE("/delete/following/:pk", followHandler.DeleteFollowHandler)
 	}
 }
