@@ -60,13 +60,13 @@ func (u *UserHandler) GetUserHandler(c *gin.Context) {
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /api/v1/change/password [post]
 func (u *UserHandler) ChangePasswordHandler(c *gin.Context) {
-	payload := &schema.ChangePasswordSchema{}
+	payload := schema.ChangePasswordSchema{}
 	userId, exists := c.Get("user_id")
 	if !exists {
 		c.JSON(http.StatusNotFound, schema.MessageResponseSchema{Status: false, Message: "User id not found"})
 		return
 	}
-	if err := c.ShouldBindJSON(payload); err != nil {
+	if err := c.ShouldBindJSON(&payload); err != nil {
 		slog.Error(err.Error())
 		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
 		return

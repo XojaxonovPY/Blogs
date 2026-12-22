@@ -73,9 +73,9 @@ type Notification struct {
 
 type Session struct {
 	IdColum
-	UserId     uint      `gorm:"not null" json:"user_id"`
-	User       *User     `gorm:"foreignKey:UserId" json:"user,omitempty"`
-	IPAddress  string    `gorm:"type:varchar(200)" json:"ip_address"`
-	DeviceName string    `gorm:"type:varchar(200)" json:"device_name"`
-	LastLogin  time.Time `gorm:"type:timestamp" json:"last_login"`
+	UserId     uint      `gorm:"not null"`
+	User       *User     `gorm:"foreignKey:UserId"`
+	IPAddress  string    `gorm:"type:varchar(200)"`
+	DeviceName string    `gorm:"type:varchar(200)"`
+	LastLogin  time.Time `gorm:"type:timestamp"`
 }

@@ -30,8 +30,8 @@ func NewFollowHandler(base *BaseHandler) *FollowHandler {
 // @Router 		 /api/v1/create/follower [post]
 func (f *FollowHandler) CreateFollowerHandler(c *gin.Context) {
 	userId, exists := c.Get("user_id")
-	payload := &schema.FollowerRequestSchema{}
-	if err := c.BindJSON(&payload); err != nil {
+	payload := schema.FollowerRequestSchema{}
+	if err := c.ShouldBindJSON(&payload); err != nil {
 		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: "Invalid payload"})
 		return
 	}
@@ -40,7 +40,7 @@ func (f *FollowHandler) CreateFollowerHandler(c *gin.Context) {
 		return
 	}
 	follow := &db.Follow{FollowerID: userId.(uint), FollowingID: payload.Following}
-	if err := f.Base.DB.Model(follow).Create(follow).Error; err != nil {
+	if err := f.Base.DB.Create(follow).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}

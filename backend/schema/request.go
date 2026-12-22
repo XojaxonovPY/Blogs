@@ -33,7 +33,7 @@ type FollowerRequestSchema struct {
 	Following uint `json:"following" binding:"required"`
 }
 
-func (c *ChangePasswordSchema) ValidatePassword() (err error) {
+func (c ChangePasswordSchema) ValidatePassword() (err error) {
 	if c.NewPassword != c.VerifyPassword {
 		return errors.New("incorrect passwords")
 	}

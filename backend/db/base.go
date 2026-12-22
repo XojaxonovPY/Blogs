@@ -10,8 +10,8 @@ import (
 )
 
 func ConnectionDB(dsn *string) (*gorm.DB, error) {
-	var dialector gorm.Dialector
-	var logging = logger.Default.LogMode(logger.Info)
+	dialector := gorm.Dialector(nil)
+	logging := logger.Default.LogMode(logger.Info)
 	if dsn != nil {
 		dialector = mysql.Open(*dsn)
 	} else {

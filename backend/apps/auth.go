@@ -13,6 +13,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
+	"gorm.io/gorm"
 )
 
 type AuthHandler struct {
@@ -96,7 +97,7 @@ func (h *AuthHandler) VerifyCodeHandler(c *gin.Context) {
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router       /api/v1/register [post]
 func (h *AuthHandler) RegisterHandler(c *gin.Context) {
-	var payload schema.VerifyCodeSchema
+	payload := schema.VerifyCodeSchema{}
 	ctx := c.Request.Context()
 	if err := c.ShouldBindJSON(&payload); err != nil {
 		slog.Error(err.Error())
@@ -136,6 +137,28 @@ func (h *AuthHandler) RegisterHandler(c *gin.Context) {
 	c.JSON(http.StatusCreated, response)
 }
 
+func checkSessionUser(c *gin.Context, userID uint, updateAt time.Time, base *gorm.DB) (int, *gin.H) {
+	sessions := &[]db.Session{}
+	if err := base.Find(sessions).Error; err != nil {
+		slog.Error(err.Error())
+		return http.StatusInternalServerError, &gin.H{"status": false, "message": "Failed to find sessions"}
+	}
+	if len(*sessions) >= 3 {
+		return http.StatusBadRequest, &gin.H{"status": false, "message": "Sessions is more than three sessions"}
+	}
+	ip := c.ClientIP()
+	deviceName := c.GetHeader("User-Agent")
+	session := &db.Session{UserId: userID, IPAddress: ip, DeviceName: deviceName, LastLogin: updateAt}
+	if err := base.Where("device_name=?", deviceName).Find(session).Error; err != nil {
+		err := base.Create(session).Error
+		if err != nil {
+			slog.Error(err.Error())
+			return http.StatusInternalServerError, &gin.H{"status": false, "message": "Failed to create session"}
+		}
+	}
+	return 0, nil
+}
+
 // LoginHandler godoc
 // @Tags         Auth
 // @Accept       json
@@ -147,7 +170,7 @@ func (h *AuthHandler) RegisterHandler(c *gin.Context) {
 // @Failure      404 {object} schema.MessageResponseSchema
 // @Router       /api/v1/login [post]
 func (h *AuthHandler) LoginHandler(c *gin.Context) {
-	var payload schema.LoginSchema
+	payload := schema.LoginSchema{}
 	if err := c.ShouldBindJSON(&payload); err != nil {
 		slog.Error(err.Error())
 		c.JSON(http.StatusBadRequest, gin.H{"status": false, "message": err.Error()})
@@ -178,6 +201,16 @@ func (h *AuthHandler) LoginHandler(c *gin.Context) {
 	if err != nil {
 		slog.Error(err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Failed to generate token"})
+		return
+	}
+	updatedAt := time.Now().UTC()
+	statusCode, message := checkSessionUser(c, user.Id, updatedAt, h.DB)
+	if statusCode != 0 && message != nil {
+		c.JSON(statusCode, message)
+		return
+	}
+	if err := h.BaseHandler.DB.Model(user).Updates(db.User{LastLogin: &updatedAt}).Error; err != nil {
+		_ = c.Error(err)
 		return
 	}
 	response := &schema.TokenResponseSchema{AccessToken: accessToken, RefreshToken: refreshToken, Type: "Bearer"}
