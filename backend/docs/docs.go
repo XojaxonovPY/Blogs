@@ -425,10 +425,10 @@ const docTemplate = `{
         "schema.FollowerRequestSchema": {
             "type": "object",
             "required": [
-                "following"
+                "following_id"
             ],
             "properties": {
-                "following": {
+                "following_id": {
                     "type": "integer"
                 }
             }
@@ -439,8 +439,19 @@ const docTemplate = `{
                 "users": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/schema.UserResponseSchema"
+                        "$ref": "#/definitions/schema.FollowerUserSchema"
                     }
+                }
+            }
+        },
+        "schema.FollowerUserSchema": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "username": {
+                    "type": "string"
                 }
             }
         },

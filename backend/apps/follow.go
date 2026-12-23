@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 type FollowHandler struct {
@@ -39,7 +40,11 @@ func (f *FollowHandler) CreateFollowerHandler(c *gin.Context) {
 		c.JSON(http.StatusNotFound, schema.MessageResponseSchema{Status: false, Message: "User not found"})
 		return
 	}
-	follow := &db.Follow{FollowerID: userId.(uint), FollowingID: payload.Following}
+	if userId == payload.FollowingId {
+		c.JSON(http.StatusConflict, schema.MessageResponseSchema{Status: false, Message: "You cannot follow yourself"})
+		return
+	}
+	follow := &db.Follow{FollowerId: userId.(uint), FollowingId: payload.FollowingId}
 	if err := f.Base.DB.Create(follow).Error; err != nil {
 		_ = c.Error(err)
 		return
@@ -69,19 +74,21 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 		return
 	}
 	follows := &[]db.Follow{}
-	user := make([]schema.UserResponseSchema, 0)
+	user := make([]schema.FollowerUserSchema, 0)
 	if Type == "followed" {
-		err := f.Base.DB.Preload("Follower").Where("follower_id = ?", userId.(uint)).Find(follows).Error
+		err := f.Base.DB.
+			Preload("Follower", func(db *gorm.DB) *gorm.DB {
+				return db.Select("id, username")
+			}).
+			Where("follower_id = ?", userId.(uint)).Find(follows).Error
 		if err != nil {
 			_ = c.Error(err)
 			return
 		}
 		for _, follow := range *follows {
-			user = append(user, schema.UserResponseSchema{
+			user = append(user, schema.FollowerUserSchema{
 				Id:       follow.Follower.Id,
 				Username: follow.Follower.Username,
-				Email:    follow.Follower.Email,
-				Role:     string(follow.Follower.Role),
 			})
 
 		}
@@ -92,11 +99,9 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 			return
 		}
 		for _, follow := range *follows {
-			user = append(user, schema.UserResponseSchema{
+			user = append(user, schema.FollowerUserSchema{
 				Id:       follow.Following.Id,
 				Username: follow.Following.Username,
-				Email:    follow.Following.Email,
-				Role:     string(follow.Following.Role),
 			})
 		}
 

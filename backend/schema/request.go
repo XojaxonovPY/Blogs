@@ -30,7 +30,7 @@ type ChangePasswordSchema struct {
 }
 
 type FollowerRequestSchema struct {
-	Following uint `json:"following" binding:"required"`
+	FollowingId uint `json:"following_id" binding:"required"`
 }
 
 func (c ChangePasswordSchema) ValidatePassword() (err error) {

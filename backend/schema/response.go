@@ -28,6 +28,10 @@ type MessageResponseSchema struct {
 	Message string
 }
 
+type FollowerUserSchema struct {
+	Id       uint   `json:"id"`
+	Username string `json:"username"`
+}
 type FollowerResponseSchema struct {
-	Users []UserResponseSchema `json:"users"`
+	Users []FollowerUserSchema `json:"users"`
 }

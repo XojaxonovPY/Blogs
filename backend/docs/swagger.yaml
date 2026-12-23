@@ -20,17 +20,24 @@ definitions:
     type: object
   schema.FollowerRequestSchema:
     properties:
-      following:
+      following_id:
         type: integer
     required:
-    - following
+    - following_id
     type: object
   schema.FollowerResponseSchema:
     properties:
       users:
         items:
-          $ref: '#/definitions/schema.UserResponseSchema'
+          $ref: '#/definitions/schema.FollowerUserSchema'
         type: array
+    type: object
+  schema.FollowerUserSchema:
+    properties:
+      id:
+        type: integer
+      username:
+        type: string
     type: object
   schema.LoginSchema:
     properties:
