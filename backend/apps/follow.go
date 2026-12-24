@@ -10,11 +10,11 @@ import (
 )
 
 type FollowHandler struct {
-	Base *BaseHandler
+	BaseHandler
 }
 
 func NewFollowHandler(base *BaseHandler) *FollowHandler {
-	return &FollowHandler{Base: base}
+	return &FollowHandler{BaseHandler: *base}
 }
 
 // CreateFollowerHandler godoc
@@ -28,7 +28,7 @@ func NewFollowHandler(base *BaseHandler) *FollowHandler {
 // @Failure      400 {object} schema.MessageResponseSchema
 // @Failure      409 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
-// @Router 		 /api/v1/create/follower [post]
+// @Router 		 /create/follower [post]
 func (f *FollowHandler) CreateFollowerHandler(c *gin.Context) {
 	userId, exists := c.Get("user_id")
 	payload := schema.FollowerRequestSchema{}
@@ -45,7 +45,7 @@ func (f *FollowHandler) CreateFollowerHandler(c *gin.Context) {
 		return
 	}
 	follow := &db.Follow{FollowerId: userId.(uint), FollowingId: payload.FollowingId}
-	if err := f.Base.DB.Create(follow).Error; err != nil {
+	if err := f.DB.Create(follow).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -61,7 +61,7 @@ func (f *FollowHandler) CreateFollowerHandler(c *gin.Context) {
 // @Failure      404 {object} schema.MessageResponseSchema
 // @Failure      400 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
-// @Router 		 /api/v1/get/followers [get]
+// @Router 		 /get/followers [get]
 func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 	userId, exists := c.Get("user_id")
 	if !exists {
@@ -76,11 +76,11 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 	follows := &[]db.Follow{}
 	user := make([]schema.FollowerUserSchema, 0)
 	if Type == "followed" {
-		err := f.Base.DB.
+		err := f.DB.
 			Preload("Follower", func(db *gorm.DB) *gorm.DB {
 				return db.Select("id, username")
 			}).
-			Where("follower_id = ?", userId.(uint)).Find(follows).Error
+			Where("following_id = ?", userId.(uint)).Find(follows).Error
 		if err != nil {
 			_ = c.Error(err)
 			return
@@ -93,7 +93,7 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 
 		}
 	} else if Type == "following" {
-		err := f.Base.DB.Preload("Following").Where("following_id = ?", userId.(uint)).Find(follows).Error
+		err := f.DB.Preload("Following").Where("follower_id = ?", userId.(uint)).Find(follows).Error
 		if err != nil {
 			_ = c.Error(err)
 			return
@@ -120,11 +120,11 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 // @Failure      404 {object} schema.MessageResponseSchema
 // @Failure      400 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
-// @Router 		 /api/v1/delete/following/{pk} [delete]
+// @Router 		 /delete/following/{pk} [delete]
 func (f *FollowHandler) DeleteFollowHandler(c *gin.Context) {
 	follow := &db.Follow{}
 	pk := c.Param("pk")
-	res := f.Base.DB.Model(follow).Where("following_id=?", pk).Delete(follow)
+	res := f.DB.Model(follow).Where("following_id=?", pk).Delete(follow)
 	if res.Error != nil {
 		_ = c.Error(res.Error)
 		return

@@ -11,11 +11,11 @@ import (
 )
 
 type UserHandler struct {
-	Base *BaseHandler
+	BaseHandler
 }
 
 func NewUserHandler(base *BaseHandler) *UserHandler {
-	return &UserHandler{Base: base}
+	return &UserHandler{BaseHandler: *base}
 }
 
 // GetUserHandler godoc
@@ -24,7 +24,7 @@ func NewUserHandler(base *BaseHandler) *UserHandler {
 // @Security 	 BearerAuth
 // @Success      200 {object} schema.UserResponseSchema
 // @Failure      404 {object} schema.MessageResponseSchema
-// @Router 		 /api/v1/user [get]
+// @Router 		 /user [get]
 func (u *UserHandler) GetUserHandler(c *gin.Context) {
 	userId, exists := c.Get("user_id")
 	if !exists {
@@ -32,7 +32,7 @@ func (u *UserHandler) GetUserHandler(c *gin.Context) {
 		return
 	}
 	var userObj = &db.User{}
-	if err := u.Base.DB.Where("id = ?", userId).First(userObj).Error; err != nil {
+	if err := u.DB.Where("id = ?", userId).First(userObj).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -58,7 +58,7 @@ func (u *UserHandler) GetUserHandler(c *gin.Context) {
 // @Success      200 {object} schema.MessageResponseSchema
 // @Failure      404 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
-// @Router 		 /api/v1/change/password [post]
+// @Router 		 /change/password [post]
 func (u *UserHandler) ChangePasswordHandler(c *gin.Context) {
 	payload := schema.ChangePasswordSchema{}
 	userId, exists := c.Get("user_id")
@@ -78,8 +78,7 @@ func (u *UserHandler) ChangePasswordHandler(c *gin.Context) {
 		return
 	}
 	user := &db.User{}
-	if err := u.Base.DB.Where("id = ?", userId).First(user).Error; err != nil {
-		slog.Error(err.Error())
+	if err := u.DB.Where("id = ?", userId).First(user).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -101,9 +100,8 @@ func (u *UserHandler) ChangePasswordHandler(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
 		return
 	}
-	res := u.Base.DB.Model(user).Updates(db.User{Password: hashPassword})
+	res := u.DB.Model(user).Updates(db.User{Password: hashPassword})
 	if res.Error != nil {
-		slog.Error(res.Error.Error())
 		_ = c.Error(err)
 		return
 	}

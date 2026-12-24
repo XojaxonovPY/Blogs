@@ -23,6 +23,7 @@ func RegisterRouters(
 	authHandler := NewAuthHandler(base, rdb, tokenService, emailService)
 	userHandler := NewUserHandler(base)
 	followHandler := NewFollowHandler(base)
+	blogHandler := NewBlogHandler(base)
 	authMiddleware := middleware.NewMiddleware(tokenService)
 	routerPublic := app.Group("api/v1")
 	{
@@ -38,5 +39,10 @@ func RegisterRouters(
 		routerProtected.POST("/create/follower", followHandler.CreateFollowerHandler)
 		routerProtected.GET("/get/followers", followHandler.GetFollowersHandler)
 		routerProtected.DELETE("/delete/following/:pk", followHandler.DeleteFollowHandler)
+		routerProtected.POST("/create/blog", blogHandler.CreateBlogHandler)
+		routerProtected.GET("/get/all/blogs", blogHandler.GetAllBlogsHandler)
+		routerProtected.GET("/get/user/blogs", blogHandler.GetUserBlogsHandler)
+		routerProtected.GET("/get/blog/:pk", blogHandler.GetBlogHandler)
+		routerProtected.PATCH("/update/blog/:pk", blogHandler.UpdateBlogHandler)
 	}
 }

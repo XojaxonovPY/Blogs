@@ -1,5 +1,44 @@
 basePath: /api/v1
 definitions:
+  schema.BlogRequestSchema:
+    properties:
+      content:
+        type: string
+      tags:
+        type: string
+      title:
+        type: string
+    required:
+    - content
+    - title
+    type: object
+  schema.BlogResponseSchema:
+    properties:
+      author_id:
+        type: integer
+      content:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      tags:
+        type: string
+      title:
+        type: string
+    required:
+    - content
+    - title
+    type: object
+  schema.BlogUpdateSchema:
+    properties:
+      content:
+        type: string
+      tags:
+        type: string
+      title:
+        type: string
+    type: object
   schema.ChangePasswordSchema:
     properties:
       new_password:
@@ -112,6 +151,8 @@ definitions:
         type: string
       username:
         type: string
+    required:
+    - username
     type: object
   schema.VerifyCodeSchema:
     properties:
@@ -134,7 +175,7 @@ info:
   title: Blog API
   version: "1.0"
 paths:
-  /api/v1/change/password:
+  /change/password:
     post:
       consumes:
       - application/json
@@ -164,7 +205,41 @@ paths:
       - BearerAuth: []
       tags:
       - User
-  /api/v1/create/follower:
+  /create/blog:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.BlogRequestSchema'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.BlogResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /create/follower:
     post:
       consumes:
       - application/json
@@ -202,7 +277,7 @@ paths:
       - BearerAuth: []
       tags:
       - Follower
-  /api/v1/delete/following/{pk}:
+  /delete/following/{pk}:
     delete:
       parameters:
       - description: Type (following_id)
@@ -229,7 +304,53 @@ paths:
       - BearerAuth: []
       tags:
       - Follower
-  /api/v1/get/followers:
+  /get/all/blogs:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/schema.BlogResponseSchema'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /get/blog/{pk}:
+    get:
+      parameters:
+      - description: Blog id
+        in: path
+        name: pk
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /get/followers:
     get:
       parameters:
       - description: Type (followed,following)
@@ -262,7 +383,26 @@ paths:
       - BearerAuth: []
       tags:
       - Follower
-  /api/v1/login:
+  /get/user/blogs:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/schema.BlogResponseSchema'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /login:
     post:
       consumes:
       - application/json
@@ -294,7 +434,7 @@ paths:
             $ref: '#/definitions/schema.MessageResponseSchema'
       tags:
       - Auth
-  /api/v1/register:
+  /register:
     post:
       consumes:
       - application/json
@@ -330,7 +470,7 @@ paths:
             $ref: '#/definitions/schema.MessageResponseSchema'
       tags:
       - Auth
-  /api/v1/send/verify/code:
+  /send/verify/code:
     post:
       consumes:
       - application/json
@@ -354,7 +494,46 @@ paths:
             $ref: '#/definitions/schema.MessageResponseSchema'
       tags:
       - Auth
-  /api/v1/user:
+  /update/blog/{pk}:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Blog id
+        in: path
+        name: pk
+        required: true
+        type: integer
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.BlogUpdateSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /user:
     get:
       produces:
       - application/json

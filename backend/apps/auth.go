@@ -41,7 +41,7 @@ func NewAuthHandler(
 // @Param        request body schema.RegisterSchema true "Body"
 // @Success      200 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
-// @Router       /api/v1/send/verify/code [post]
+// @Router       /send/verify/code [post]
 func (h *AuthHandler) VerifyCodeHandler(c *gin.Context) {
 	var payload schema.RegisterSchema
 	ctx := c.Request.Context()
@@ -95,7 +95,7 @@ func (h *AuthHandler) VerifyCodeHandler(c *gin.Context) {
 // @Failure      400 {object} schema.MessageResponseSchema
 // @Failure      409 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
-// @Router       /api/v1/register [post]
+// @Router       /register [post]
 func (h *AuthHandler) RegisterHandler(c *gin.Context) {
 	payload := schema.VerifyCodeSchema{}
 	ctx := c.Request.Context()
@@ -121,7 +121,6 @@ func (h *AuthHandler) RegisterHandler(c *gin.Context) {
 		return
 	}
 	if err := h.DB.Create(user).Error; err != nil {
-		slog.Error(err.Error())
 		_ = c.Error(err)
 		return
 	}
@@ -168,7 +167,7 @@ func checkSessionUser(c *gin.Context, userID uint, updateAt time.Time, base *gor
 // @Failure      400 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Failure      404 {object} schema.MessageResponseSchema
-// @Router       /api/v1/login [post]
+// @Router       /login [post]
 func (h *AuthHandler) LoginHandler(c *gin.Context) {
 	payload := schema.LoginSchema{}
 	if err := c.ShouldBindJSON(&payload); err != nil {
@@ -178,7 +177,6 @@ func (h *AuthHandler) LoginHandler(c *gin.Context) {
 	}
 	user := &db.User{}
 	if err := h.DB.Select("id", "password").Where("email=?", payload.Email).First(user).Error; err != nil {
-		slog.Error(err.Error())
 		_ = c.Error(err)
 		return
 	}

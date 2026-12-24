@@ -11,11 +11,9 @@ type TokenResponseSchema struct {
 }
 
 type UserResponseSchema struct {
-	Id         uint       `json:"id"`
-	FirstName  *string    `json:"first_name,omitempty"`
-	LastName   *string    `json:"last_name,omitempty"`
+	Id uint `json:"id"`
+	BaseUser
 	Email      string     `json:"email" binding:"email"`
-	Username   string     `json:"username"`
 	Bio        *string    `json:"bio,omitempty"`
 	Reputation uint32     `json:"reputation,omitempty"`
 	Role       string     `json:"role" enums:"'client','admin'"`
@@ -34,4 +32,11 @@ type FollowerUserSchema struct {
 }
 type FollowerResponseSchema struct {
 	Users []FollowerUserSchema `json:"users"`
+}
+
+type BlogResponseSchema struct {
+	Id uint `json:"id"`
+	BaseBlog
+	AuthorId  uint      `json:"author_id"`
+	CreatedAt time.Time `json:"created_at"`
 }

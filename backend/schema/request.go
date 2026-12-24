@@ -9,10 +9,8 @@ type BaseAuth struct {
 	Password string `json:"password" binding:"required,min=4,max=20"`
 }
 type RegisterSchema struct {
+	BaseUser
 	BaseAuth
-	FirstName *string `json:"first_name" binding:"omitempty"`
-	LastName  *string `json:"last_name" binding:"omitempty"`
-	Username  string  `json:"username" binding:"required"`
 }
 
 type LoginSchema struct {
@@ -38,4 +36,28 @@ func (c ChangePasswordSchema) ValidatePassword() (err error) {
 		return errors.New("incorrect passwords")
 	}
 	return nil
+}
+
+type BlogRequestSchema struct {
+	BaseBlog
+}
+
+type BlogUpdateSchema struct {
+	Title   *string `json:"title"`
+	Content *string `json:"content"`
+	Tags    *string `json:"tags"`
+}
+
+func (b BlogUpdateSchema) FilterFields() map[string]any {
+	updateData := make(map[string]any)
+	if b.Title != nil {
+		updateData["title"] = *b.Title
+	}
+	if b.Content != nil {
+		updateData["content"] = *b.Content
+	}
+	if b.Tags != nil {
+		updateData["tags"] = *b.Tags
+	}
+	return updateData
 }

@@ -83,9 +83,9 @@ type Session struct {
 type Blog struct {
 	IdColum
 	TimeColumns
-	Title    string `gorm:"type:varchar(155)"`
-	Content  string `gorm:"type:text"`
-	Tags     string `gorm:"type:char(65)"`
-	AuthorId uint   `gorm:"not null;index"`
-	Author   *User  `gorm:"foreignKey:AuthorId;constraint:OnDelete:CASCADE"`
+	Title    string  `gorm:"type:varchar(155);not null" validate:"required"`
+	Content  string  `gorm:"type:text;not null" validate:"required"`
+	Tags     *string `gorm:"type:char(65)"`
+	AuthorId uint    `gorm:"not null;index" validate:"required"`
+	Author   *User   `gorm:"foreignKey:AuthorId;constraint:OnDelete:CASCADE"`
 }
