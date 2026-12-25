@@ -36,13 +36,20 @@ func RegisterRouters(
 	{
 		routerProtected.GET("/user", userHandler.GetUserHandler)
 		routerProtected.POST("/change/password", userHandler.ChangePasswordHandler)
+	}
+	{
 		routerProtected.POST("/create/follower", followHandler.CreateFollowerHandler)
 		routerProtected.GET("/get/followers", followHandler.GetFollowersHandler)
 		routerProtected.DELETE("/delete/following/:pk", followHandler.DeleteFollowHandler)
+	}
+	{
 		routerProtected.POST("/create/blog", blogHandler.CreateBlogHandler)
 		routerProtected.GET("/get/all/blogs", blogHandler.GetAllBlogsHandler)
 		routerProtected.GET("/get/user/blogs", blogHandler.GetUserBlogsHandler)
 		routerProtected.GET("/get/blog/:pk", blogHandler.GetBlogHandler)
 		routerProtected.PATCH("/update/blog/:pk", blogHandler.UpdateBlogHandler)
+		routerProtected.POST("/create/blog/comment", blogHandler.CreateCommentHandler)
+		routerProtected.GET("/get/blog/comments/:pk", blogHandler.GetBlogCommentsHandler)
+		routerProtected.DELETE("/delete/blog/comment/:pk", blogHandler.DeleteCommentHandler)
 	}
 }

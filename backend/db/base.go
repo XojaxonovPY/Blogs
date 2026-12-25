@@ -32,7 +32,11 @@ func ConnectionDB(dsn *string) (*gorm.DB, error) {
 	sqlDB.SetMaxIdleConns(10)
 	sqlDB.SetMaxOpenConns(100)
 	sqlDB.SetConnMaxLifetime(time.Hour)
-	err = database.AutoMigrate(&User{}, &City{}, &Follow{}, &Badge{}, &Notification{}, &Session{}, &Blog{})
+	err = database.AutoMigrate(
+		&User{}, &City{}, &Follow{},
+		&Badge{}, &Notification{}, &Session{},
+		&Blog{}, &BlogComment{},
+	)
 	if err != nil {
 		return nil, err
 	}

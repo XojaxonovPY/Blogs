@@ -23,7 +23,7 @@ type User struct {
 	FirstName  *string    `gorm:"type:varchar(64)" json:"first_name,omitempty"`
 	LastName   *string    `gorm:"type:varchar(64)" json:"last_name,omitempty"`
 	Username   string     `gorm:"type:varchar(64);unique;not null" json:"username"`
-	Email      string     `gorm:"type:varchar(125);unique;not null" json:"email"`
+	Email      string     `gorm:"type:varchar(125);uniqueIndex;not null" json:"email"`
 	Password   string     `gorm:"type:varchar(128);not null" json:"password"`
 	Bio        *string    `gorm:"type:text"`
 	Reputation uint32     `gorm:"default:0"`
@@ -54,7 +54,7 @@ type Follow struct {
 
 type Badge struct {
 	IdColum
-	Name        string `gorm:"type:varchar(125)"`
+	Name        string `gorm:"type:varchar(125);not null"`
 	Description string `gorm:"type:text"`
 	Users       []User `gorm:"many2many:user_badges" json:"users,omitempty"`
 }
@@ -75,17 +75,26 @@ type Session struct {
 	IdColum
 	UserId     uint      `gorm:"not null"`
 	User       *User     `gorm:"foreignKey:UserId"`
-	IPAddress  string    `gorm:"type:varchar(200)"`
-	DeviceName string    `gorm:"type:varchar(200)"`
+	IPAddress  string    `gorm:"type:varchar(200);not null"`
+	DeviceName string    `gorm:"type:varchar(200);not null"`
 	LastLogin  time.Time `gorm:"type:timestamp"`
 }
 
 type Blog struct {
 	IdColum
 	TimeColumns
-	Title    string  `gorm:"type:varchar(155);not null" validate:"required"`
-	Content  string  `gorm:"type:text;not null" validate:"required"`
+	Title    string  `gorm:"type:varchar(155);not null"`
+	Content  string  `gorm:"type:text;not null"`
 	Tags     *string `gorm:"type:char(65)"`
-	AuthorId uint    `gorm:"not null;index" validate:"required"`
+	AuthorId uint    `gorm:"not null;index"`
 	Author   *User   `gorm:"foreignKey:AuthorId;constraint:OnDelete:CASCADE"`
+}
+
+type BlogComment struct {
+	IdColum
+	Content  string `gorm:"type:varchar(500);not null"`
+	AuthorId uint   `gorm:"not null"`
+	BlogId   uint   `gorm:"not null;index"`
+	Author   *User  `gorm:"foreignKey:AuthorId;constraint:OnDelete:CASCADE"`
+	Blog     *Blog  `gorm:"foreignKey:BlogId;constraint:OnDelete:CASCADE"`
 }

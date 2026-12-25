@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 type BlogHandler struct {
@@ -31,7 +32,7 @@ func (b *BlogHandler) CreateBlogHandler(c *gin.Context) {
 	payload := schema.BlogRequestSchema{}
 	userId := c.MustGet("user_id").(uint)
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
 		return
 	}
 	blog := &db.Blog{
@@ -72,7 +73,7 @@ func (b *BlogHandler) UpdateBlogHandler(c *gin.Context) {
 	pk := c.Param("pk")
 	userId := c.MustGet("user_id").(uint)
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
 	}
 	updateData := payload.FilterFields()
 	res := b.DB.Model(&db.Blog{}).Where("id=? AND author_id=?", pk, userId).Updates(updateData)
@@ -138,4 +139,98 @@ func (b *BlogHandler) GetBlogHandler(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, blog)
+}
+
+// CreateCommentHandler godoc
+// @Tags         Blog
+// @Accept 		 json
+// @Produce      json
+// @Param        request body schema.CommentRequestSchema true "Body"
+// @Security 	 BearerAuth
+// @Success      201 {object} schema.CommentResponseSchema
+// @Failure      409 {object} schema.MessageResponseSchema
+// @Failure      500 {object} schema.MessageResponseSchema
+// @Router 		 /create/blog/comment [post]
+func (b *BlogHandler) CreateCommentHandler(c *gin.Context) {
+	payload := schema.CommentRequestSchema{}
+	userId := c.MustGet("user_id").(uint)
+	if err := c.ShouldBindJSON(&payload); err != nil {
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
+		return
+	}
+	comment := &db.BlogComment{
+		Content:  payload.Content,
+		BlogId:   payload.BlogId,
+		AuthorId: userId,
+	}
+	if err := b.DB.Create(comment).Error; err != nil {
+		_ = c.Error(err)
+		return
+	}
+	response := schema.CommentResponseSchema{
+		Id:       comment.Id,
+		BlogId:   comment.BlogId,
+		AuthorId: comment.AuthorId,
+		Content:  comment.Content,
+	}
+	c.JSON(http.StatusCreated, response)
+}
+
+// GetBlogCommentsHandler godoc
+// @Tags         Blog
+// @Produce      json
+// @Param        pk path int true "Send blog input"
+// @Security 	 BearerAuth
+// @Success      200 {array} schema.BlogResponseSchema
+// @Failure      500 {object} schema.MessageResponseSchema
+// @Router 		 /get/blog/comments/{pk} [get]
+func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
+	comments := []db.BlogComment{}
+	pk := c.Param("pk")
+	err := b.DB.Preload("Author", func(db *gorm.DB) *gorm.DB {
+		return db.Select("id", "username")
+	}).
+		Where("blog_id=?", pk).
+		Find(&comments).Error
+	if err != nil {
+		_ = c.Error(err)
+		return
+	}
+	res_comments := make([]schema.CommentResponseSchema, 0, len(comments))
+	for _, comment := range comments {
+		res_comments = append(res_comments, schema.CommentResponseSchema{
+			Id:       comment.Id,
+			BlogId:   comment.BlogId,
+			AuthorId: comment.AuthorId,
+			Content:  comment.Content,
+			Author: schema.FollowerUserSchema{
+				Id:       comment.Author.Id,
+				Username: comment.Author.Username,
+			},
+		})
+	}
+	c.JSON(http.StatusOK, res_comments)
+}
+
+// DeleteCommentHandler godoc
+// @Tags         Blog
+// @Param        pk path int true "Comment id input"
+// @Security 	 BearerAuth
+// @Success      204 "No content"
+// @Failure      404 {object} schema.MessageResponseSchema
+// @Failure      500 {object} schema.MessageResponseSchema
+// @Router 		 /delete/blog/comment/{pk} [delete]
+func (b *BlogHandler) DeleteCommentHandler(c *gin.Context) {
+	pk := c.Param("pk")
+	userId := c.MustGet("user_id").(uint)
+	res := b.DB.Model(&db.BlogComment{}).Where("id=? AND author_id=?", pk, userId).Delete(nil)
+	if err := res.Error; err != nil {
+		_ = c.Error(err)
+		return
+	}
+	if res.RowsAffected == 0 {
+		c.JSON(http.StatusNotFound, schema.MessageResponseSchema{Status: false, Message: "Comment not found"})
+		return
+	}
+	c.Status(http.StatusNoContent)
 }

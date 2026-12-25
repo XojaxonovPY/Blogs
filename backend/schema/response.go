@@ -40,3 +40,11 @@ type BlogResponseSchema struct {
 	AuthorId  uint      `json:"author_id"`
 	CreatedAt time.Time `json:"created_at"`
 }
+
+type CommentResponseSchema struct {
+	Id       uint               `json:"id"`
+	Content  string             `json:"content"`
+	BlogId   uint               `json:"blog_id"`
+	AuthorId uint               `json:"author_id"`
+	Author   FollowerUserSchema `json:"author"`
+}

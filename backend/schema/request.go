@@ -61,3 +61,8 @@ func (b BlogUpdateSchema) FilterFields() map[string]any {
 	}
 	return updateData
 }
+
+type CommentRequestSchema struct {
+	Content string `json:"content" binding:"required"`
+	BlogId  uint   `json:"blog_id" binding:"required"`
+}
