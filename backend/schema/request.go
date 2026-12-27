@@ -2,6 +2,7 @@ package schema
 
 import (
 	"errors"
+	"mime/multipart"
 )
 
 type BaseAuth struct {
@@ -63,6 +64,11 @@ func (b BlogUpdateSchema) FilterFields() map[string]any {
 }
 
 type CommentRequestSchema struct {
+	BlogRelationSchema
 	Content string `json:"content" binding:"required"`
-	BlogId  uint   `json:"blog_id" binding:"required"`
+}
+
+type ImageRequestSchema struct {
+	BlogId uint                 `form:"blog_id" binding:"required"`
+	Image  multipart.FileHeader `form:"image" binding:"required"`
 }

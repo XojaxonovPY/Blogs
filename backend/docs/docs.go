@@ -177,6 +177,60 @@ const docTemplate = `{
                 }
             }
         },
+        "/create/blog/image": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Blog"
+                ],
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Post sarlavhasi",
+                        "name": "blog_id",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Post rasmi",
+                        "name": "image",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/schema.ImageResponseSchema"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    }
+                }
+            }
+        },
         "/create/follower": {
             "post": {
                 "security": [
@@ -380,7 +434,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/schema.BlogResponseSchema"
+                                "$ref": "#/definitions/schema.CommentResponseSchema"
                             }
                         }
                     },
@@ -784,6 +838,9 @@ const docTemplate = `{
                 "title"
             ],
             "properties": {
+                "author": {
+                    "$ref": "#/definitions/schema.RelationUserSchema"
+                },
                 "author_id": {
                     "type": "integer"
                 },
@@ -795,6 +852,12 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "integer"
+                },
+                "images": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/schema.ImageResponseSchema"
+                    }
                 },
                 "tags": {
                     "type": "string"
@@ -860,9 +923,12 @@ const docTemplate = `{
         },
         "schema.CommentResponseSchema": {
             "type": "object",
+            "required": [
+                "blog_id"
+            ],
             "properties": {
                 "author": {
-                    "$ref": "#/definitions/schema.FollowerUserSchema"
+                    "$ref": "#/definitions/schema.RelationUserSchema"
                 },
                 "author_id": {
                     "type": "integer"
@@ -895,18 +961,30 @@ const docTemplate = `{
                 "users": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/schema.FollowerUserSchema"
+                        "$ref": "#/definitions/schema.RelationUserSchema"
                     }
                 }
             }
         },
-        "schema.FollowerUserSchema": {
+        "schema.ImageResponseSchema": {
             "type": "object",
+            "required": [
+                "blog_id"
+            ],
             "properties": {
+                "blog_id": {
+                    "type": "integer"
+                },
+                "created_at": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "integer"
                 },
-                "username": {
+                "image_url": {
+                    "type": "string"
+                },
+                "updated_at": {
                     "type": "string"
                 }
             }
@@ -960,6 +1038,17 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 20,
                     "minLength": 4
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "schema.RelationUserSchema": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
                 },
                 "username": {
                     "type": "string"

@@ -74,7 +74,7 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 		return
 	}
 	follows := &[]db.Follow{}
-	user := make([]schema.FollowerUserSchema, 0)
+	user := make([]schema.RelationUserSchema, 0)
 	if Type == "followed" {
 		err := f.DB.
 			Preload("Follower", func(db *gorm.DB) *gorm.DB {
@@ -86,7 +86,7 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 			return
 		}
 		for _, follow := range *follows {
-			user = append(user, schema.FollowerUserSchema{
+			user = append(user, schema.RelationUserSchema{
 				Id:       follow.Follower.Id,
 				Username: follow.Follower.Username,
 			})
@@ -99,7 +99,7 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 			return
 		}
 		for _, follow := range *follows {
-			user = append(user, schema.FollowerUserSchema{
+			user = append(user, schema.RelationUserSchema{
 				Id:       follow.Following.Id,
 				Username: follow.Following.Username,
 			})

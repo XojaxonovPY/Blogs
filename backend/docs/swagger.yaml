@@ -14,6 +14,8 @@ definitions:
     type: object
   schema.BlogResponseSchema:
     properties:
+      author:
+        $ref: '#/definitions/schema.RelationUserSchema'
       author_id:
         type: integer
       content:
@@ -22,6 +24,10 @@ definitions:
         type: string
       id:
         type: integer
+      images:
+        items:
+          $ref: '#/definitions/schema.ImageResponseSchema'
+        type: array
       tags:
         type: string
       title:
@@ -71,7 +77,7 @@ definitions:
   schema.CommentResponseSchema:
     properties:
       author:
-        $ref: '#/definitions/schema.FollowerUserSchema'
+        $ref: '#/definitions/schema.RelationUserSchema'
       author_id:
         type: integer
       blog_id:
@@ -80,6 +86,8 @@ definitions:
         type: string
       id:
         type: integer
+    required:
+    - blog_id
     type: object
   schema.FollowerRequestSchema:
     properties:
@@ -92,15 +100,23 @@ definitions:
     properties:
       users:
         items:
-          $ref: '#/definitions/schema.FollowerUserSchema'
+          $ref: '#/definitions/schema.RelationUserSchema'
         type: array
     type: object
-  schema.FollowerUserSchema:
+  schema.ImageResponseSchema:
     properties:
+      blog_id:
+        type: integer
+      created_at:
+        type: string
       id:
         type: integer
-      username:
+      image_url:
         type: string
+      updated_at:
+        type: string
+    required:
+    - blog_id
     type: object
   schema.LoginSchema:
     properties:
@@ -139,6 +155,13 @@ definitions:
     - email
     - password
     - username
+    type: object
+  schema.RelationUserSchema:
+    properties:
+      id:
+        type: integer
+      username:
+        type: string
     type: object
   schema.TokenResponseSchema:
     properties:
@@ -282,6 +305,40 @@ paths:
             $ref: '#/definitions/schema.CommentResponseSchema'
         "409":
           description: Conflict
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /create/blog/image:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Post sarlavhasi
+        in: formData
+        name: blog_id
+        required: true
+        type: string
+      - description: Post rasmi
+        in: formData
+        name: image
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.ImageResponseSchema'
+        "400":
+          description: Bad Request
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
@@ -441,7 +498,7 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/schema.BlogResponseSchema'
+              $ref: '#/definitions/schema.CommentResponseSchema'
             type: array
         "500":
           description: Internal Server Error

@@ -83,11 +83,12 @@ type Session struct {
 type Blog struct {
 	IdColum
 	TimeColumns
-	Title    string  `gorm:"type:varchar(155);not null"`
-	Content  string  `gorm:"type:text;not null"`
-	Tags     *string `gorm:"type:char(65)"`
-	AuthorId uint    `gorm:"not null;index"`
-	Author   *User   `gorm:"foreignKey:AuthorId;constraint:OnDelete:CASCADE"`
+	Title    string       `gorm:"type:varchar(155);not null"`
+	Content  string       `gorm:"type:text;not null"`
+	Tags     *string      `gorm:"type:char(65)"`
+	AuthorId uint         `gorm:"not null;index"`
+	Author   *User        `gorm:"foreignKey:AuthorId;constraint:OnDelete:CASCADE"`
+	Images   *[]BlogImage `gorm:"foreignKey:BlogId"`
 }
 
 type BlogComment struct {
@@ -97,4 +98,12 @@ type BlogComment struct {
 	BlogId   uint   `gorm:"not null;index"`
 	Author   *User  `gorm:"foreignKey:AuthorId;constraint:OnDelete:CASCADE"`
 	Blog     *Blog  `gorm:"foreignKey:BlogId;constraint:OnDelete:CASCADE"`
+}
+
+type BlogImage struct {
+	IdColum
+	TimeColumns
+	Url    string `gorm:"type:varchar(355);not null"`
+	BlogId uint   `gorm:"not null;index"`
+	Blog   *Blog  `gorm:"foreignKey:BlogId;constraint:OnDelete:CASCADE"`
 }

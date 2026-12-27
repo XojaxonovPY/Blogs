@@ -11,3 +11,7 @@ type BaseBlog struct {
 	Content string  `json:"content" binding:"required"`
 	Tags    *string `json:"tags"`
 }
+
+type BlogRelationSchema struct {
+	BlogId uint `json:"blog_id" binding:"required"`
+}

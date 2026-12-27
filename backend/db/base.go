@@ -35,7 +35,7 @@ func ConnectionDB(dsn *string) (*gorm.DB, error) {
 	err = database.AutoMigrate(
 		&User{}, &City{}, &Follow{},
 		&Badge{}, &Notification{}, &Session{},
-		&Blog{}, &BlogComment{},
+		&Blog{}, &BlogComment{}, &BlogImage{},
 	)
 	if err != nil {
 		return nil, err

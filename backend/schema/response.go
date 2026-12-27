@@ -26,25 +26,35 @@ type MessageResponseSchema struct {
 	Message string
 }
 
-type FollowerUserSchema struct {
+type RelationUserSchema struct {
 	Id       uint   `json:"id"`
 	Username string `json:"username"`
 }
 type FollowerResponseSchema struct {
-	Users []FollowerUserSchema `json:"users"`
+	Users []RelationUserSchema `json:"users"`
 }
 
 type BlogResponseSchema struct {
 	Id uint `json:"id"`
 	BaseBlog
-	AuthorId  uint      `json:"author_id"`
-	CreatedAt time.Time `json:"created_at"`
+	AuthorId  uint                   `json:"author_id"`
+	Author    RelationUserSchema     `json:"author"`
+	CreatedAt time.Time              `json:"created_at"`
+	Images    *[]ImageResponseSchema `json:"images,omitempty"`
 }
 
 type CommentResponseSchema struct {
+	BlogRelationSchema
 	Id       uint               `json:"id"`
 	Content  string             `json:"content"`
-	BlogId   uint               `json:"blog_id"`
 	AuthorId uint               `json:"author_id"`
-	Author   FollowerUserSchema `json:"author"`
+	Author   RelationUserSchema `json:"author"`
+}
+
+type ImageResponseSchema struct {
+	BlogRelationSchema
+	Id        uint      `json:"id"`
+	ImageUrl  string    `json:"image_url"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }

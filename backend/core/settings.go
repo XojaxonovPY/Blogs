@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	_ "strconv"
 
@@ -24,6 +25,10 @@ type Config struct {
 type TokenTime struct {
 	AccessTokenTime  int
 	RefreshTokenTime int
+}
+
+type FilePaths struct {
+	BlogImages string
 }
 
 const secretKey = "629c7d363ffa1562c4fbe09742653d9ccf149621cb662bf69746a6e6476eff63"
@@ -75,4 +80,12 @@ func LoadTokenTime() *TokenTime {
 	}
 	return cfg
 
+}
+
+func LoadFilePaths() (*FilePaths, error) {
+	blogUploadDir := filepath.Join("media", "blog")
+	if err := os.MkdirAll(blogUploadDir, 0o755); err != nil {
+		return nil, err
+	}
+	return &FilePaths{BlogImages: blogUploadDir}, nil
 }

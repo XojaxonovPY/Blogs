@@ -1,6 +1,7 @@
 package apps
 
 import (
+	"backend/core"
 	"backend/middleware"
 	"backend/service"
 
@@ -19,11 +20,12 @@ func RegisterRouters(
 	rdb *redis.Client,
 	tokenService *service.TokenService,
 	emailService *service.EmailService,
+	filePath *core.FilePaths,
 ) {
 	authHandler := NewAuthHandler(base, rdb, tokenService, emailService)
 	userHandler := NewUserHandler(base)
 	followHandler := NewFollowHandler(base)
-	blogHandler := NewBlogHandler(base)
+	blogHandler := NewBlogHandler(base, filePath)
 	authMiddleware := middleware.NewMiddleware(tokenService)
 	routerPublic := app.Group("api/v1")
 	{
@@ -51,5 +53,6 @@ func RegisterRouters(
 		routerProtected.POST("/create/blog/comment", blogHandler.CreateCommentHandler)
 		routerProtected.GET("/get/blog/comments/:pk", blogHandler.GetBlogCommentsHandler)
 		routerProtected.DELETE("/delete/blog/comment/:pk", blogHandler.DeleteCommentHandler)
+		routerProtected.POST("/create/blog/image", blogHandler.CreateImageHandler)
 	}
 }

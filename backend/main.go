@@ -71,8 +71,11 @@ func main() {
 		log.Fatal("Load Config Failed")
 	}
 	tokenTime := core.LoadTokenTime()
-
-	// 1. PostgreSQL (GORM) ulanishi va uning Close'i
+	filePath, err := core.LoadFilePaths()
+	if err != nil {
+		slog.Error(err.Error())
+		log.Fatalf("Load FilePaths Failed %s", err)
+	}
 	database, err := db.ConnectionDB(nil)
 	if err != nil {
 		log.Fatalf("Error connecting to database: %s", err)
@@ -87,7 +90,6 @@ func main() {
 		}
 	}()
 
-	// 2. Redis ulanishi va uning Close'i
 	rdb, err := service.ConnectionRedis(cfg.RedisUrl, 0)
 	if err != nil {
 		log.Fatalf("Error connecting to redis: %s", err)
@@ -109,7 +111,7 @@ func main() {
 	app.NoRoute(func(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"status": false, "message": "api not found"})
 	})
-	apps.RegisterRouters(app, baseHandler, rdb, tokenService, emailService)
+	apps.RegisterRouters(app, baseHandler, rdb, tokenService, emailService, filePath)
 	slog.Info("Starting Server")
 	if err = app.Run(":8000"); err != nil {
 		log.Fatalf("Error to run server: %s", err)
