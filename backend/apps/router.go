@@ -54,5 +54,7 @@ func RegisterRouters(
 		routerProtected.GET("/get/blog/comments/:pk", blogHandler.GetBlogCommentsHandler)
 		routerProtected.DELETE("/delete/blog/comment/:pk", blogHandler.DeleteCommentHandler)
 		routerProtected.POST("/create/blog/image", blogHandler.CreateImageHandler)
+		routerProtected.POST("/create/blog/save", blogHandler.CreateSaveHandler)
+		routerProtected.GET("/get/user/blog/saves", blogHandler.GetBlogSaveHandler)
 	}
 }

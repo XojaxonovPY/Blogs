@@ -58,3 +58,10 @@ type ImageResponseSchema struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
+
+type SaveResponseSchema struct {
+	Id uint `json:"id"`
+	BlogRelationSchema
+	Blog   *BaseBlog `json:"blog,omitempty"`
+	UserId uint      `json:"user_id"`
+}

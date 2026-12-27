@@ -231,6 +231,61 @@ const docTemplate = `{
                 }
             }
         },
+        "/create/blog/save": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Blog"
+                ],
+                "parameters": [
+                    {
+                        "description": "Body",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/schema.SaveRequestSchema"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/schema.SaveResponseSchema"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    }
+                }
+            }
+        },
         "/create/follower": {
             "post": {
                 "security": [
@@ -343,7 +398,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "description": "Type (following_id)",
+                        "description": "Following ID",
                         "name": "pk",
                         "in": "path",
                         "required": true
@@ -507,7 +562,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Type (followed,following)",
+                        "description": "Type (followers,following)",
                         "name": "type",
                         "in": "query",
                         "required": true
@@ -517,10 +572,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/schema.FollowerResponseSchema"
-                            }
+                            "$ref": "#/definitions/schema.FollowerResponseSchema"
                         }
                     },
                     "400": {
@@ -533,6 +585,38 @@ const docTemplate = `{
                         "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    }
+                }
+            }
+        },
+        "/get/user/blog/saves": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Blog"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/schema.SaveResponseSchema"
+                            }
                         }
                     },
                     "500": {
@@ -813,6 +897,24 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "schema.BaseBlog": {
+            "type": "object",
+            "required": [
+                "content",
+                "title"
+            ],
+            "properties": {
+                "content": {
+                    "type": "string"
+                },
+                "tags": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
         "schema.BlogRequestSchema": {
             "type": "object",
             "required": [
@@ -1052,6 +1154,37 @@ const docTemplate = `{
                 },
                 "username": {
                     "type": "string"
+                }
+            }
+        },
+        "schema.SaveRequestSchema": {
+            "type": "object",
+            "required": [
+                "blog_id"
+            ],
+            "properties": {
+                "blog_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "schema.SaveResponseSchema": {
+            "type": "object",
+            "required": [
+                "blog_id"
+            ],
+            "properties": {
+                "blog": {
+                    "$ref": "#/definitions/schema.BaseBlog"
+                },
+                "blog_id": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "user_id": {
+                    "type": "integer"
                 }
             }
         },

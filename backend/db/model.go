@@ -107,3 +107,11 @@ type BlogImage struct {
 	BlogId uint   `gorm:"not null;index"`
 	Blog   *Blog  `gorm:"foreignKey:BlogId;constraint:OnDelete:CASCADE"`
 }
+
+type BlogSave struct {
+	IdColum
+	BlogId uint  `gorm:"not null"`
+	UserId uint  `gorm:"not null;uniqueIndex"`
+	Blog   *Blog `gorm:"foreignKey:BlogId;constraint:OnDelete:CASCADE"`
+	User   *User `gorm:"foreignKey:UserId;constraint:OnDelete:CASCADE"`
+}

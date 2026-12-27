@@ -36,6 +36,7 @@ func ConnectionDB(dsn *string) (*gorm.DB, error) {
 		&User{}, &City{}, &Follow{},
 		&Badge{}, &Notification{}, &Session{},
 		&Blog{}, &BlogComment{}, &BlogImage{},
+		&BlogSave{},
 	)
 	if err != nil {
 		return nil, err

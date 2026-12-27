@@ -1,5 +1,17 @@
 basePath: /api/v1
 definitions:
+  schema.BaseBlog:
+    properties:
+      content:
+        type: string
+      tags:
+        type: string
+      title:
+        type: string
+    required:
+    - content
+    - title
+    type: object
   schema.BlogRequestSchema:
     properties:
       content:
@@ -162,6 +174,26 @@ definitions:
         type: integer
       username:
         type: string
+    type: object
+  schema.SaveRequestSchema:
+    properties:
+      blog_id:
+        type: integer
+    required:
+    - blog_id
+    type: object
+  schema.SaveResponseSchema:
+    properties:
+      blog:
+        $ref: '#/definitions/schema.BaseBlog'
+      blog_id:
+        type: integer
+      id:
+        type: integer
+      user_id:
+        type: integer
+    required:
+    - blog_id
     type: object
   schema.TokenResponseSchema:
     properties:
@@ -349,6 +381,40 @@ paths:
       - BearerAuth: []
       tags:
       - Blog
+  /create/blog/save:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.SaveRequestSchema'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.SaveResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
   /create/follower:
     post:
       consumes:
@@ -413,7 +479,7 @@ paths:
   /delete/following/{pk}:
     delete:
       parameters:
-      - description: Type (following_id)
+      - description: Following ID
         in: path
         name: pk
         required: true
@@ -511,7 +577,7 @@ paths:
   /get/followers:
     get:
       parameters:
-      - description: Type (followed,following)
+      - description: Type (followers,following)
         in: query
         name: type
         required: true
@@ -522,9 +588,7 @@ paths:
         "200":
           description: OK
           schema:
-            items:
-              $ref: '#/definitions/schema.FollowerResponseSchema'
-            type: array
+            $ref: '#/definitions/schema.FollowerResponseSchema'
         "400":
           description: Bad Request
           schema:
@@ -541,6 +605,25 @@ paths:
       - BearerAuth: []
       tags:
       - Follower
+  /get/user/blog/saves:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/schema.SaveResponseSchema'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
   /get/user/blogs:
     get:
       produces:

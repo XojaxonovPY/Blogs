@@ -245,10 +245,9 @@ func (b *BlogHandler) CreateCommentHandler(c *gin.Context) {
 func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
 	comments := &[]db.BlogComment{}
 	pk := c.Param("pk")
-	err := b.DB.Joins("Author",
-		func(db *gorm.DB) *gorm.DB {
-			return db.Select("id", "username")
-		}).Where("blog_id=?", pk).Find(comments).Error
+	err := b.DB.Joins("Author", func(db *gorm.DB) *gorm.DB {
+		return db.Select("id", "username")
+	}).Where("blog_id=?", pk).Find(comments).Error
 	if err != nil {
 		_ = c.Error(err)
 		return
@@ -334,4 +333,71 @@ func (b *BlogHandler) CreateImageHandler(c *gin.Context) {
 		UpdatedAt: newImage.UpdatedAt,
 	}
 	c.JSON(http.StatusOK, resp)
+}
+
+// CreateSaveHandler godoc
+// @Tags         Blog
+// @Accept 		 json
+// @Produce      json
+// @Param        request body schema.SaveRequestSchema true "Body"
+// @Security 	 BearerAuth
+// @Success      201 {object} schema.SaveResponseSchema
+// @Failure      400 {object} schema.MessageResponseSchema
+// @Failure      409 {object} schema.MessageResponseSchema
+// @Failure      500 {object} schema.MessageResponseSchema
+// @Router 		 /create/blog/save [post]
+func (b *BlogHandler) CreateSaveHandler(c *gin.Context) {
+	payload := schema.SaveRequestSchema{}
+	if err := c.ShouldBind(&payload); err != nil {
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
+		return
+	}
+	userId := c.MustGet("user_id").(uint)
+	blog := db.BlogSave{
+		BlogId: payload.BlogId,
+		UserId: userId,
+	}
+	if err := b.DB.Create(&blog).Error; err != nil {
+		_ = c.Error(err)
+		return
+	}
+	res := schema.SaveResponseSchema{
+		Id:     blog.Id,
+		BlogId: blog.BlogId,
+		UserId: blog.UserId,
+	}
+	c.JSON(http.StatusCreated, res)
+}
+
+// GetBlogSaveHandler godoc
+// @Tags         Blog
+// @Produce      json
+// @Security 	 BearerAuth
+// @Success      200 {array} schema.SaveResponseSchema
+// @Failure      500 {object} schema.MessageResponseSchema
+// @Router 		 /get/user/blog/saves [get]
+func (b *BlogHandler) GetBlogSaveHandler(c *gin.Context) {
+	userId := c.MustGet("user_id").(uint)
+	blogSave := &[]db.BlogSave{}
+	res := b.DB.Joins("Blog", func(db *gorm.DB) *gorm.DB {
+		return db.Select("title", "content", "tags")
+	}).Where("user_id=?", userId).Find(blogSave)
+	if err := res.Error; err != nil {
+		_ = c.Error(err)
+		return
+	}
+	response := make([]schema.SaveResponseSchema, 0, len(*blogSave))
+	for _, save := range *blogSave {
+		response = append(response, schema.SaveResponseSchema{
+			Id:     save.Id,
+			BlogId: save.BlogId,
+			UserId: save.UserId,
+			Blog: &schema.BaseBlog{
+				Title:   save.Blog.Title,
+				Content: save.Blog.Content,
+				Tags:    save.Blog.Tags,
+			},
+		})
+	}
+	c.JSON(http.StatusOK, response)
 }

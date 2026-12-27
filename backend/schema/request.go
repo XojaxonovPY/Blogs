@@ -72,3 +72,7 @@ type ImageRequestSchema struct {
 	BlogId uint                 `form:"blog_id" binding:"required"`
 	Image  multipart.FileHeader `form:"image" binding:"required"`
 }
+
+type SaveRequestSchema struct {
+	BlogRelationSchema
+}
