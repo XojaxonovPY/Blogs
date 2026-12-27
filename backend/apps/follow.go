@@ -55,9 +55,9 @@ func (f *FollowHandler) CreateFollowerHandler(c *gin.Context) {
 // GetFollowersHandler godoc
 // @Tags         Follower
 // @Produce      json
-// @Param        type query string	true "Type (followed,following)"
+// @Param        type query string	true "Type (followers,following)"
 // @Security 	 BearerAuth
-// @Success      200 {array}  schema.FollowerResponseSchema
+// @Success      200 {object} schema.FollowerResponseSchema
 // @Failure      404 {object} schema.MessageResponseSchema
 // @Failure      400 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
@@ -75,36 +75,39 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 	}
 	follows := &[]db.Follow{}
 	user := make([]schema.RelationUserSchema, 0)
-	if Type == "followed" {
-		err := f.DB.
-			Preload("Follower", func(db *gorm.DB) *gorm.DB {
-				return db.Select("id, username")
-			}).
-			Where("following_id = ?", userId.(uint)).Find(follows).Error
+
+	if Type == "followers" || Type == "followed" {
+		err := f.DB.Preload("Follower", func(db *gorm.DB) *gorm.DB {
+			return db.Select("id, username")
+		}).Where("following_id = ?", userId.(uint)).Find(follows).Error
 		if err != nil {
 			_ = c.Error(err)
 			return
 		}
 		for _, follow := range *follows {
-			user = append(user, schema.RelationUserSchema{
-				Id:       follow.Follower.Id,
-				Username: follow.Follower.Username,
-			})
-
+			if follow.Follower != nil {
+				user = append(user, schema.RelationUserSchema{
+					Id:       follow.Follower.Id,
+					Username: follow.Follower.Username,
+				})
+			}
 		}
 	} else if Type == "following" {
-		err := f.DB.Preload("Following").Where("follower_id = ?", userId.(uint)).Find(follows).Error
+		err := f.DB.Preload("Following", func(db *gorm.DB) *gorm.DB {
+			return db.Select("id, username")
+		}).Where("follower_id = ?", userId.(uint)).Find(follows).Error
 		if err != nil {
 			_ = c.Error(err)
 			return
 		}
 		for _, follow := range *follows {
-			user = append(user, schema.RelationUserSchema{
-				Id:       follow.Following.Id,
-				Username: follow.Following.Username,
-			})
+			if follow.Following != nil {
+				user = append(user, schema.RelationUserSchema{
+					Id:       follow.Following.Id,
+					Username: follow.Following.Username,
+				})
+			}
 		}
-
 	} else {
 		c.JSON(http.StatusNotFound, schema.MessageResponseSchema{Status: false, Message: "Type is not found"})
 		return
@@ -115,16 +118,19 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 // DeleteFollowHandler godoc
 // @Tags         Follower
 // @Security 	 BearerAuth
-// @Param        pk path int	true "Type (following_id)"
+// @Param        pk path int	true "Following ID"
 // @Success      204 "No content"
 // @Failure      404 {object} schema.MessageResponseSchema
 // @Failure      400 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /delete/following/{pk} [delete]
 func (f *FollowHandler) DeleteFollowHandler(c *gin.Context) {
-	follow := &db.Follow{}
+	userId := c.MustGet("user_id")
 	pk := c.Param("pk")
-	res := f.DB.Model(follow).Where("following_id=?", pk).Delete(follow)
+	follow := &db.Follow{}
+	res := f.DB.Model(follow).
+		Where("follower_id = ? AND following_id = ?", userId.(uint), pk).
+		Delete(follow)
 	if res.Error != nil {
 		_ = c.Error(res.Error)
 		return

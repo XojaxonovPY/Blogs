@@ -170,8 +170,7 @@ func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
 	res := b.DB.Preload("Images").
 		Joins("Author", func(db *gorm.DB) *gorm.DB {
 			return db.Select("id", "username")
-		}).
-		Where("author_id=?", userId).Order("blogs.created_at DESC").Find(blogs)
+		}).Where("author_id=?", userId).Order("blogs.created_at DESC").Find(blogs)
 	if err := res.Error; err != nil {
 		_ = c.Error(err)
 		return
@@ -246,11 +245,10 @@ func (b *BlogHandler) CreateCommentHandler(c *gin.Context) {
 func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
 	comments := &[]db.BlogComment{}
 	pk := c.Param("pk")
-	err := b.DB.Joins("Author", func(db *gorm.DB) *gorm.DB {
-		return db.Select("id", "username")
-	}).
-		Where("blog_id=?", pk).
-		Find(comments).Error
+	err := b.DB.Joins("Author",
+		func(db *gorm.DB) *gorm.DB {
+			return db.Select("id", "username")
+		}).Where("blog_id=?", pk).Find(comments).Error
 	if err != nil {
 		_ = c.Error(err)
 		return
