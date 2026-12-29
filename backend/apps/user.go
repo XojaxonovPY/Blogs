@@ -32,7 +32,7 @@ func (u *UserHandler) GetUserHandler(c *gin.Context) {
 		return
 	}
 	var userObj = &db.User{}
-	if err := u.DB.Where("id = ?", userId).First(userObj).Error; err != nil {
+	if err := u.DBWithCtx(c).Where("id = ?", userId).First(userObj).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -78,7 +78,7 @@ func (u *UserHandler) ChangePasswordHandler(c *gin.Context) {
 		return
 	}
 	user := &db.User{}
-	if err := u.DB.Where("id = ?", userId).First(user).Error; err != nil {
+	if err := u.DBWithCtx(c).Where("id = ?", userId).First(user).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -100,7 +100,7 @@ func (u *UserHandler) ChangePasswordHandler(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
 		return
 	}
-	res := u.DB.Model(user).Updates(db.User{Password: hashPassword})
+	res := u.DBWithCtx(c).Model(user).Updates(db.User{Password: hashPassword})
 	if res.Error != nil {
 		_ = c.Error(err)
 		return

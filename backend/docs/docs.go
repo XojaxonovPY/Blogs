@@ -429,6 +429,44 @@ const docTemplate = `{
                 }
             }
         },
+        "/delete/user/blog/save/{pk}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Blog"
+                ],
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Body",
+                        "name": "pk",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    }
+                }
+            }
+        },
         "/get/all/blogs": {
             "get": {
                 "security": [

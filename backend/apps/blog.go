@@ -11,7 +11,6 @@ import (
 	"uuid"
 
 	"github.com/gin-gonic/gin"
-	"gorm.io/gorm"
 )
 
 type BlogHandler struct {
@@ -47,7 +46,7 @@ func (b *BlogHandler) CreateBlogHandler(c *gin.Context) {
 		Content:  payload.Content,
 		Tags:     payload.Tags,
 	}
-	if err := b.DB.Create(blog).Error; err != nil {
+	if err := b.DBWithCtx(c).Create(blog).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -82,7 +81,7 @@ func (b *BlogHandler) UpdateBlogHandler(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
 	}
 	updateData := payload.FilterFields()
-	res := b.DB.Model(&db.Blog{}).Where("id=? AND author_id=?", pk, userId).Updates(updateData)
+	res := b.DBWithCtx(c).Model(&db.Blog{}).Where("id=? AND author_id=?", pk, userId).Updates(updateData)
 	if err := res.Error; err != nil {
 		_ = c.Error(err)
 		return
@@ -117,7 +116,7 @@ func createBlogList(c *gin.Context, responseBlog []schema.BlogResponseSchema, bl
 			Tags:      blog.Tags,
 			AuthorId:  blog.AuthorId,
 			CreatedAt: blog.CreatedAt,
-			Author: schema.RelationUserSchema{
+			Author: &schema.RelationUserSchema{
 				Id:       blog.AuthorId,
 				Username: blog.Author.Username,
 			},
@@ -144,10 +143,16 @@ func fullPathImage(c *gin.Context, filePath string) string {
 // @Router 		 /get/all/blogs [get]
 func (b *BlogHandler) GetAllBlogsHandler(c *gin.Context) {
 	blogs := &[]db.Blog{}
-	res := b.DB.Preload("Images").
-		Joins("Author", func(db *gorm.DB) *gorm.DB {
-			return db.Select("id", "username")
-		}).Order("blogs.created_at DESC").Find(blogs)
+	res := b.DBWithCtx(c).Preload("Images").Select(
+		"blogs.id",
+		"blogs.title",
+		"blogs.content",
+		"blogs.tags",
+		"blogs.author_id",
+		"users.id AS Author__id",
+		"users.username AS Author__username",
+	).Joins(db.Join("users", "id", "blogs.author_id")).
+		Order("blogs.created_at DESC").Find(blogs)
 	if err := res.Error; err != nil {
 		_ = c.Error(err)
 		return
@@ -167,10 +172,16 @@ func (b *BlogHandler) GetAllBlogsHandler(c *gin.Context) {
 func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
 	blogs := &[]db.Blog{}
 	userId := c.MustGet("user_id").(uint)
-	res := b.DB.Preload("Images").
-		Joins("Author", func(db *gorm.DB) *gorm.DB {
-			return db.Select("id", "username")
-		}).Where("author_id=?", userId).Order("blogs.created_at DESC").Find(blogs)
+	res := b.DBWithCtx(c).Preload("Images").Select(
+		"blogs.id",
+		"blogs.author_id",
+		"blogs.title",
+		"blogs.content",
+		"blogs.tags",
+		"users.id AS Author__id",
+		"users.username AS Author__username",
+	).Joins(db.Join("users", "id", "blogs.author_id")).
+		Where("author_id=?", userId).Order("blogs.created_at DESC").Find(blogs)
 	if err := res.Error; err != nil {
 		_ = c.Error(err)
 		return
@@ -192,7 +203,7 @@ func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
 func (b *BlogHandler) GetBlogHandler(c *gin.Context) {
 	pk := c.Param("pk")
 	blog := schema.BlogResponseSchema{}
-	if err := b.DB.Model(&db.Blog{}).Where("id = ?", pk).First(&blog).Error; err != nil {
+	if err := b.DBWithCtx(c).Model(&db.Blog{}).Where("id = ?", pk).First(&blog).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -221,7 +232,7 @@ func (b *BlogHandler) CreateCommentHandler(c *gin.Context) {
 		BlogId:   payload.BlogId,
 		AuthorId: userId,
 	}
-	if err := b.DB.Create(comment).Error; err != nil {
+	if err := b.DBWithCtx(c).Create(comment).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -245,9 +256,16 @@ func (b *BlogHandler) CreateCommentHandler(c *gin.Context) {
 func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
 	comments := &[]db.BlogComment{}
 	pk := c.Param("pk")
-	err := b.DB.Joins("Author", func(db *gorm.DB) *gorm.DB {
-		return db.Select("id", "username")
-	}).Where("blog_id=?", pk).Find(comments).Error
+	err := b.DBWithCtx(c).Select(
+		"blog_comments.id",
+		"blog_comments.blog_id",
+		"blog_comments.author_id",
+		"blog_comments.content",
+		"users.username as Author__username",
+		"users.id as Author__id",
+	).Joins(db.Join("users", "id", "blog_comments.author_id")).
+		Where("blog_id=?", pk).
+		Find(comments).Error
 	if err != nil {
 		_ = c.Error(err)
 		return
@@ -279,7 +297,7 @@ func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
 func (b *BlogHandler) DeleteCommentHandler(c *gin.Context) {
 	pk := c.Param("pk")
 	userId := c.MustGet("user_id").(uint)
-	res := b.DB.Model(&db.BlogComment{}).Where("id=? AND author_id=?", pk, userId).Delete(nil)
+	res := b.DBWithCtx(c).Model(&db.BlogComment{}).Where("id=? AND author_id=?", pk, userId).Delete(nil)
 	if err := res.Error; err != nil {
 		_ = c.Error(err)
 		return
@@ -321,7 +339,7 @@ func (b *BlogHandler) CreateImageHandler(c *gin.Context) {
 	}
 
 	newImage := &db.BlogImage{BlogId: payload.BlogId, Url: savePath}
-	if err := b.DB.Create(newImage).Error; err != nil {
+	if err := b.DBWithCtx(c).Create(newImage).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -357,7 +375,7 @@ func (b *BlogHandler) CreateSaveHandler(c *gin.Context) {
 		BlogId: payload.BlogId,
 		UserId: userId,
 	}
-	if err := b.DB.Create(&blog).Error; err != nil {
+	if err := b.DBWithCtx(c).Create(&blog).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -379,9 +397,16 @@ func (b *BlogHandler) CreateSaveHandler(c *gin.Context) {
 func (b *BlogHandler) GetBlogSaveHandler(c *gin.Context) {
 	userId := c.MustGet("user_id").(uint)
 	blogSave := &[]db.BlogSave{}
-	res := b.DB.Joins("Blog", func(db *gorm.DB) *gorm.DB {
-		return db.Select("title", "content", "tags")
-	}).Where("user_id=?", userId).Find(blogSave)
+	res := b.DBWithCtx(c).Select(
+		"blog_saves.id",
+		"blog_saves.blog_id",
+		"blog_saves.user_id",
+		"blogs.id AS Blog__id",
+		"blogs.title AS Blog__title",
+		"blogs.content AS Blog__content",
+		"blogs.tags AS Blog__tags").
+		Joins(db.Join("blogs", "id", "blog_saves.id")).
+		Where("user_id=?", userId).Find(blogSave)
 	if err := res.Error; err != nil {
 		_ = c.Error(err)
 		return
@@ -400,4 +425,28 @@ func (b *BlogHandler) GetBlogSaveHandler(c *gin.Context) {
 		})
 	}
 	c.JSON(http.StatusOK, response)
+}
+
+// DeleteSaveHandler godoc
+// @Tags         Blog
+// @Param        pk path int  true "Body"
+// @Security 	 BearerAuth
+// @Success      204 "No content"
+// @Failure      404 {object} schema.MessageResponseSchema
+// @Failure      500 {object} schema.MessageResponseSchema
+// @Router 		 /delete/user/blog/save/{pk} [delete]
+func (b *BlogHandler) DeleteSaveHandler(c *gin.Context) {
+	pk := c.Param("pk")
+	userId := c.MustGet("user_id").(uint)
+	save := &db.BlogSave{}
+	res := b.DBWithCtx(c).Model(save).Where("id=? AND user_id=?", pk, userId).Delete(save)
+	if err := res.Error; err != nil {
+		c.JSON(http.StatusInternalServerError, schema.MessageResponseSchema{Status: false, Message: err.Error()})
+		return
+	}
+	if res.RowsAffected == 0 {
+		c.JSON(http.StatusNotFound, schema.MessageResponseSchema{Status: false, Message: "Saved blog not found"})
+		return
+	}
+	c.Status(http.StatusNoContent)
 }

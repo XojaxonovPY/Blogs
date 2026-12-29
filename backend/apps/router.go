@@ -14,6 +14,10 @@ type BaseHandler struct {
 	DB *gorm.DB
 }
 
+func (h *BaseHandler) DBWithCtx(c *gin.Context) *gorm.DB {
+	return h.DB.WithContext(c.Request.Context())
+}
+
 func RegisterRouters(
 	app *gin.Engine,
 	base *BaseHandler,
@@ -56,5 +60,6 @@ func RegisterRouters(
 		routerProtected.POST("/create/blog/image", blogHandler.CreateImageHandler)
 		routerProtected.POST("/create/blog/save", blogHandler.CreateSaveHandler)
 		routerProtected.GET("/get/user/blog/saves", blogHandler.GetBlogSaveHandler)
+		routerProtected.DELETE("/delete/user/blog/save/:pk", blogHandler.DeleteSaveHandler)
 	}
 }

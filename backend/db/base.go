@@ -1,6 +1,7 @@
 package db
 
 import (
+	"fmt"
 	"time"
 
 	"gorm.io/driver/mysql"
@@ -51,4 +52,8 @@ type IdColum struct {
 type TimeColumns struct {
 	CreatedAt time.Time `gorm:"autoCreateTime" json:"created_at"`
 	UpdatedAt time.Time `gorm:"autoUpdateTime" json:"updated_at"`
+}
+
+func Join(fromTable, joinField, joinedField string) string {
+	return fmt.Sprintf("LEFT JOIN %s on %s.%s=%s", fromTable, fromTable, joinField, joinedField)
 }

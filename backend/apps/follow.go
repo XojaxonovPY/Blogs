@@ -45,7 +45,7 @@ func (f *FollowHandler) CreateFollowerHandler(c *gin.Context) {
 		return
 	}
 	follow := &db.Follow{FollowerId: userId.(uint), FollowingId: payload.FollowingId}
-	if err := f.DB.Create(follow).Error; err != nil {
+	if err := f.DBWithCtx(c).Create(follow).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -77,7 +77,7 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 	user := make([]schema.RelationUserSchema, 0)
 
 	if Type == "followers" || Type == "followed" {
-		err := f.DB.Preload("Follower", func(db *gorm.DB) *gorm.DB {
+		err := f.DBWithCtx(c).Preload("Follower", func(db *gorm.DB) *gorm.DB {
 			return db.Select("id, username")
 		}).Where("following_id = ?", userId.(uint)).Find(follows).Error
 		if err != nil {
@@ -93,7 +93,7 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 			}
 		}
 	} else if Type == "following" {
-		err := f.DB.Preload("Following", func(db *gorm.DB) *gorm.DB {
+		err := f.DBWithCtx(c).Preload("Following", func(db *gorm.DB) *gorm.DB {
 			return db.Select("id, username")
 		}).Where("follower_id = ?", userId.(uint)).Find(follows).Error
 		if err != nil {
@@ -128,7 +128,7 @@ func (f *FollowHandler) DeleteFollowHandler(c *gin.Context) {
 	userId := c.MustGet("user_id")
 	pk := c.Param("pk")
 	follow := &db.Follow{}
-	res := f.DB.Model(follow).
+	res := f.DBWithCtx(c).Model(follow).
 		Where("follower_id = ? AND following_id = ?", userId.(uint), pk).
 		Delete(follow)
 	if res.Error != nil {

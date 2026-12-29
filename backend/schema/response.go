@@ -38,7 +38,7 @@ type BlogResponseSchema struct {
 	Id uint `json:"id"`
 	BaseBlog
 	AuthorId  uint                   `json:"author_id"`
-	Author    RelationUserSchema     `json:"author"`
+	Author    *RelationUserSchema    `json:"author,omitempty"`
 	CreatedAt time.Time              `json:"created_at"`
 	Images    *[]ImageResponseSchema `json:"images,omitempty"`
 }

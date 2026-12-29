@@ -120,7 +120,7 @@ func (h *AuthHandler) RegisterHandler(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Error parsing datas"})
 		return
 	}
-	if err := h.DB.Create(user).Error; err != nil {
+	if err := h.DBWithCtx(c).Create(user).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -176,7 +176,8 @@ func (h *AuthHandler) LoginHandler(c *gin.Context) {
 		return
 	}
 	user := &db.User{}
-	if err := h.DB.Select("id", "password").Where("email=?", payload.Email).First(user).Error; err != nil {
+	if err := h.DBWithCtx(c).Select("users.id", "users.password").Where("email=?", payload.Email).
+		First(user).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -202,12 +203,12 @@ func (h *AuthHandler) LoginHandler(c *gin.Context) {
 		return
 	}
 	updatedAt := time.Now().UTC()
-	statusCode, message := checkSessionUser(c, user.Id, updatedAt, h.DB)
+	statusCode, message := checkSessionUser(c, user.Id, updatedAt, h.DBWithCtx(c))
 	if statusCode != 0 && message != nil {
 		c.JSON(statusCode, message)
 		return
 	}
-	if err := h.BaseHandler.DB.Model(user).Updates(db.User{LastLogin: &updatedAt}).Error; err != nil {
+	if err := h.BaseHandler.DBWithCtx(c).Model(user).Updates(db.User{LastLogin: &updatedAt}).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
