@@ -46,7 +46,6 @@ func (h *AuthHandler) VerifyCodeHandler(c *gin.Context) {
 	var payload schema.RegisterSchema
 	ctx := c.Request.Context()
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		slog.Error(err.Error())
 		c.JSON(http.StatusBadRequest, gin.H{"status": false, "message": err.Error()})
 		return
 	}
@@ -100,17 +99,16 @@ func (h *AuthHandler) RegisterHandler(c *gin.Context) {
 	payload := schema.VerifyCodeSchema{}
 	ctx := c.Request.Context()
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		slog.Error(err.Error())
 		c.JSON(http.StatusBadRequest, gin.H{"status": false, "message": err.Error()})
 		return
 	}
 	val, err := h.RDB.Get(ctx, payload.Code).Bytes()
 	if err != nil {
-		slog.Error(err.Error())
 		if errors.Is(err, redis.Nil) {
 			c.JSON(http.StatusNotFound, gin.H{"status": false, "message": "Code not found"})
 			return
 		}
+		slog.Error(err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Failed to verify code"})
 		return
 	}
@@ -171,7 +169,6 @@ func checkSessionUser(c *gin.Context, userID uint, updateAt time.Time, base *gor
 func (h *AuthHandler) LoginHandler(c *gin.Context) {
 	payload := schema.LoginSchema{}
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		slog.Error(err.Error())
 		c.JSON(http.StatusBadRequest, gin.H{"status": false, "message": err.Error()})
 		return
 	}

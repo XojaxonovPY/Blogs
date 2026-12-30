@@ -31,6 +31,7 @@ func RegisterRouters(
 	followHandler := NewFollowHandler(base)
 	blogHandler := NewBlogHandler(base, filePath)
 	authMiddleware := middleware.NewMiddleware(tokenService)
+	paramChecker := middleware.ValidateIdParam("pk")
 	routerPublic := app.Group("api/v1")
 	{
 		routerPublic.POST("/send/verify/code", authHandler.VerifyCodeHandler)
@@ -46,20 +47,20 @@ func RegisterRouters(
 	{
 		routerProtected.POST("/create/follower", followHandler.CreateFollowerHandler)
 		routerProtected.GET("/get/followers", followHandler.GetFollowersHandler)
-		routerProtected.DELETE("/delete/following/:pk", followHandler.DeleteFollowHandler)
+		routerProtected.DELETE("/delete/following/:pk", paramChecker, followHandler.DeleteFollowHandler)
 	}
 	{
 		routerProtected.POST("/create/blog", blogHandler.CreateBlogHandler)
 		routerProtected.GET("/get/all/blogs", blogHandler.GetAllBlogsHandler)
 		routerProtected.GET("/get/user/blogs", blogHandler.GetUserBlogsHandler)
-		routerProtected.GET("/get/blog/:pk", blogHandler.GetBlogHandler)
-		routerProtected.PATCH("/update/blog/:pk", blogHandler.UpdateBlogHandler)
+		routerProtected.GET("/get/blog/:pk", paramChecker, blogHandler.GetBlogHandler)
+		routerProtected.PATCH("/update/blog/:pk", paramChecker, blogHandler.UpdateBlogHandler)
 		routerProtected.POST("/create/blog/comment", blogHandler.CreateCommentHandler)
-		routerProtected.GET("/get/blog/comments/:pk", blogHandler.GetBlogCommentsHandler)
-		routerProtected.DELETE("/delete/blog/comment/:pk", blogHandler.DeleteCommentHandler)
+		routerProtected.GET("/get/blog/comments/:pk", paramChecker, blogHandler.GetBlogCommentsHandler)
+		routerProtected.DELETE("/delete/blog/comment/:pk", paramChecker, blogHandler.DeleteCommentHandler)
 		routerProtected.POST("/create/blog/image", blogHandler.CreateImageHandler)
 		routerProtected.POST("/create/blog/save", blogHandler.CreateSaveHandler)
 		routerProtected.GET("/get/user/blog/saves", blogHandler.GetBlogSaveHandler)
-		routerProtected.DELETE("/delete/user/blog/save/:pk", blogHandler.DeleteSaveHandler)
+		routerProtected.DELETE("/delete/user/blog/save/:pk", paramChecker, blogHandler.DeleteSaveHandler)
 	}
 }

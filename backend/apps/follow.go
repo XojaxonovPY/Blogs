@@ -126,7 +126,7 @@ func (f *FollowHandler) GetFollowersHandler(c *gin.Context) {
 // @Router 		 /delete/following/{pk} [delete]
 func (f *FollowHandler) DeleteFollowHandler(c *gin.Context) {
 	userId := c.MustGet("user_id")
-	pk := c.Param("pk")
+	pk := c.MustGet("pk").(uint)
 	follow := &db.Follow{}
 	res := f.DBWithCtx(c).Model(follow).
 		Where("follower_id = ? AND following_id = ?", userId.(uint), pk).

@@ -18,13 +18,13 @@ func ErrorHandler() gin.HandlerFunc {
 
 			switch {
 			case errors.Is(err, db.ErrNotFound):
-				slog.Error("StatusNotFound", slog.String("error", err.Error()))
+				slog.Warn("StatusNotFound", slog.String("error", err.Error()))
 				c.JSON(http.StatusNotFound, gin.H{"status": false, "message": err.Error()})
 			case errors.Is(err, db.ErrDuplicate):
-				slog.Error("StatusConflict", slog.String("error", err.Error()))
+				slog.Warn("StatusConflict", slog.String("error", err.Error()))
 				c.JSON(http.StatusConflict, gin.H{"status": false, "message": err.Error()})
 			case errors.Is(err, db.ErrForeignKey), errors.Is(err, db.ErrInvalidInput):
-				slog.Error("StatusBadRequest", slog.String("error", err.Error()))
+				slog.Warn("StatusBadRequest", slog.String("error", err.Error()))
 				c.JSON(http.StatusBadRequest, gin.H{"status": false, "message": err.Error()})
 			default:
 				slog.Error("StatusInternalServerError", slog.String("error", err.Error()))

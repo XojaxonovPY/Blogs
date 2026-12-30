@@ -93,38 +93,6 @@ func (b *BlogHandler) UpdateBlogHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, schema.MessageResponseSchema{Status: true, Message: "Blog is updated successfully"})
 }
 
-func createBlogList(c *gin.Context, responseBlog []schema.BlogResponseSchema, blogs []db.Blog) []schema.BlogResponseSchema {
-	for _, blog := range blogs {
-		images := make([]schema.ImageResponseSchema, 0)
-		if blog.Images != nil {
-			images = make([]schema.ImageResponseSchema, 0, len(*blog.Images))
-			for _, image := range *blog.Images {
-				images = append(images, schema.ImageResponseSchema{
-					Id:        image.Id,
-					BlogId:    image.BlogId,
-					ImageUrl:  fullPathImage(c, image.Url),
-					CreatedAt: image.CreatedAt,
-					UpdatedAt: image.UpdatedAt,
-				})
-			}
-		}
-
-		responseBlog = append(responseBlog, schema.BlogResponseSchema{
-			Id:        blog.Id,
-			Title:     blog.Title,
-			Content:   blog.Content,
-			Tags:      blog.Tags,
-			AuthorId:  blog.AuthorId,
-			CreatedAt: blog.CreatedAt,
-			Author: &schema.RelationUserSchema{
-				Id:       blog.AuthorId,
-				Username: blog.Author.Username,
-			},
-			Images: &images,
-		})
-	}
-	return responseBlog
-}
 func fullPathImage(c *gin.Context, filePath string) string {
 	scheme := "http"
 	if c.Request.TLS != nil || c.GetHeader("X-Forwarded-Proto") == "https" {
@@ -142,8 +110,8 @@ func fullPathImage(c *gin.Context, filePath string) string {
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/all/blogs [get]
 func (b *BlogHandler) GetAllBlogsHandler(c *gin.Context) {
-	blogs := &[]db.Blog{}
-	res := b.DBWithCtx(c).Preload("Images").Select(
+	response := []schema.BlogResponseSchema{}
+	res := b.DBWithCtx(c).Model(db.Blog{}).Preload("Images").Select(
 		"blogs.id",
 		"blogs.title",
 		"blogs.content",
@@ -152,13 +120,11 @@ func (b *BlogHandler) GetAllBlogsHandler(c *gin.Context) {
 		"users.id AS Author__id",
 		"users.username AS Author__username",
 	).Joins(db.Join("users", "id", "blogs.author_id")).
-		Order("blogs.created_at DESC").Find(blogs)
+		Order("blogs.created_at DESC").Find(&response)
 	if err := res.Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
-	newResponse := make([]schema.BlogResponseSchema, 0, len(*blogs))
-	response := createBlogList(c, newResponse, *blogs)
 	c.JSON(http.StatusOK, response)
 }
 
@@ -170,9 +136,9 @@ func (b *BlogHandler) GetAllBlogsHandler(c *gin.Context) {
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/user/blogs [get]
 func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
-	blogs := &[]db.Blog{}
 	userId := c.MustGet("user_id").(uint)
-	res := b.DBWithCtx(c).Preload("Images").Select(
+	response := []schema.BlogResponseSchema{}
+	res := b.DBWithCtx(c).Model(&db.Blog{}).Preload("Images").Select(
 		"blogs.id",
 		"blogs.author_id",
 		"blogs.title",
@@ -181,13 +147,11 @@ func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
 		"users.id AS Author__id",
 		"users.username AS Author__username",
 	).Joins(db.Join("users", "id", "blogs.author_id")).
-		Where("author_id=?", userId).Order("blogs.created_at DESC").Find(blogs)
+		Where("author_id=?", userId).Order("blogs.created_at DESC").Find(&response)
 	if err := res.Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
-	newResponse := make([]schema.BlogResponseSchema, 0, len(*blogs))
-	response := createBlogList(c, newResponse, *blogs)
 	c.JSON(http.StatusOK, response)
 }
 
@@ -201,9 +165,19 @@ func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/blog/{pk} [get]
 func (b *BlogHandler) GetBlogHandler(c *gin.Context) {
-	pk := c.Param("pk")
+	pk := c.MustGet("pk").(uint)
 	blog := schema.BlogResponseSchema{}
-	if err := b.DBWithCtx(c).Model(&db.Blog{}).Where("id = ?", pk).First(&blog).Error; err != nil {
+	if err := b.DBWithCtx(c).Model(&db.Blog{}).
+		Preload("Images").Select(
+		"blogs.id",
+		"blogs.author_id",
+		"blogs.title",
+		"blogs.content",
+		"blogs.tags",
+		"users.id AS Author__id",
+		"users.username AS Author__username",
+	).Joins(db.Join("users", "id", "blogs.author_id")).
+		Where("blogs.id = ?", pk).First(&blog).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
@@ -255,7 +229,7 @@ func (b *BlogHandler) CreateCommentHandler(c *gin.Context) {
 // @Router 		 /get/blog/comments/{pk} [get]
 func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
 	comments := &[]db.BlogComment{}
-	pk := c.Param("pk")
+	pk := c.MustGet("pk").(uint)
 	err := b.DBWithCtx(c).Select(
 		"blog_comments.id",
 		"blog_comments.blog_id",
@@ -295,7 +269,7 @@ func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /delete/blog/comment/{pk} [delete]
 func (b *BlogHandler) DeleteCommentHandler(c *gin.Context) {
-	pk := c.Param("pk")
+	pk := c.MustGet("pk").(uint)
 	userId := c.MustGet("user_id").(uint)
 	res := b.DBWithCtx(c).Model(&db.BlogComment{}).Where("id=? AND author_id=?", pk, userId).Delete(nil)
 	if err := res.Error; err != nil {
@@ -436,11 +410,12 @@ func (b *BlogHandler) GetBlogSaveHandler(c *gin.Context) {
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /delete/user/blog/save/{pk} [delete]
 func (b *BlogHandler) DeleteSaveHandler(c *gin.Context) {
-	pk := c.Param("pk")
+	pk := c.MustGet("pk").(uint)
 	userId := c.MustGet("user_id").(uint)
 	save := &db.BlogSave{}
 	res := b.DBWithCtx(c).Model(save).Where("id=? AND user_id=?", pk, userId).Delete(save)
 	if err := res.Error; err != nil {
+		slog.Error(err.Error())
 		c.JSON(http.StatusInternalServerError, schema.MessageResponseSchema{Status: false, Message: err.Error()})
 		return
 	}

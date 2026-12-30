@@ -37,10 +37,10 @@ type FollowerResponseSchema struct {
 type BlogResponseSchema struct {
 	Id uint `json:"id"`
 	BaseBlog
-	AuthorId  uint                   `json:"author_id"`
-	Author    *RelationUserSchema    `json:"author,omitempty"`
-	CreatedAt time.Time              `json:"created_at"`
-	Images    *[]ImageResponseSchema `json:"images,omitempty"`
+	AuthorId  uint                  `json:"author_id"`
+	Author    *RelationUserSchema   `json:"author,omitempty" gorm:"foreignKey:AuthorId"`
+	CreatedAt time.Time             `json:"created_at"`
+	Images    []ImageResponseSchema `json:"images,omitempty" gorm:"foreignKey:BlogId"`
 }
 
 type CommentResponseSchema struct {
@@ -57,6 +57,14 @@ type ImageResponseSchema struct {
 	ImageUrl  string    `json:"image_url"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+func (i ImageResponseSchema) TableName() string {
+	return "blog_images"
+}
+
+func (u RelationUserSchema) TableName() string {
+	return "users"
 }
 
 type SaveResponseSchema struct {
