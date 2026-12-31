@@ -117,6 +117,7 @@ func (b *BlogHandler) GetAllBlogsHandler(c *gin.Context) {
 		"blogs.content",
 		"blogs.tags",
 		"blogs.author_id",
+		"blogs.like_count",
 		"users.id AS Author__id",
 		"users.username AS Author__username",
 	).Joins(db.Join("users", "id", "blogs.author_id")).
@@ -144,6 +145,7 @@ func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
 		"blogs.title",
 		"blogs.content",
 		"blogs.tags",
+		"blogs.like_count",
 		"users.id AS Author__id",
 		"users.username AS Author__username",
 	).Joins(db.Join("users", "id", "blogs.author_id")).
@@ -174,6 +176,7 @@ func (b *BlogHandler) GetBlogHandler(c *gin.Context) {
 		"blogs.title",
 		"blogs.content",
 		"blogs.tags",
+		"blogs.like_count",
 		"users.id AS Author__id",
 		"users.username AS Author__username",
 	).Joins(db.Join("users", "id", "blogs.author_id")).

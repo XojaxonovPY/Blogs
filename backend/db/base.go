@@ -16,7 +16,7 @@ func ConnectionDB(dsn *string) (*gorm.DB, error) {
 	if dsn != nil {
 		dialector = mysql.Open(*dsn)
 	} else {
-		dialector = sqlite.Open("test.db")
+		dialector = sqlite.Open("test.db?_fk=1")
 	}
 	database, err := gorm.Open(dialector, &gorm.Config{Logger: logging, TranslateError: true})
 	if err != nil {
@@ -33,11 +33,12 @@ func ConnectionDB(dsn *string) (*gorm.DB, error) {
 	sqlDB.SetMaxIdleConns(10)
 	sqlDB.SetMaxOpenConns(100)
 	sqlDB.SetConnMaxLifetime(time.Hour)
+	sqlDB.SetConnMaxIdleTime(time.Minute * 5)
 	err = database.AutoMigrate(
 		&User{}, &City{}, &Follow{},
 		&Badge{}, &Notification{}, &Session{},
 		&Blog{}, &BlogComment{}, &BlogImage{},
-		&BlogSave{},
+		&BlogSave{}, &Like{},
 	)
 	if err != nil {
 		return nil, err

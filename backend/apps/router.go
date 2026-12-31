@@ -30,6 +30,7 @@ func RegisterRouters(
 	userHandler := NewUserHandler(base)
 	followHandler := NewFollowHandler(base)
 	blogHandler := NewBlogHandler(base, filePath)
+	likeHandler := NewLikeHandler(base)
 	authMiddleware := middleware.NewMiddleware(tokenService)
 	paramChecker := middleware.ValidateIdParam("pk")
 	routerPublic := app.Group("api/v1")
@@ -62,5 +63,9 @@ func RegisterRouters(
 		routerProtected.POST("/create/blog/save", blogHandler.CreateSaveHandler)
 		routerProtected.GET("/get/user/blog/saves", blogHandler.GetBlogSaveHandler)
 		routerProtected.DELETE("/delete/user/blog/save/:pk", paramChecker, blogHandler.DeleteSaveHandler)
+	}
+	{
+		routerProtected.POST("/create/like", likeHandler.CreateOrDeleteLikeHandler)
+		routerProtected.GET("/get/blog/likes/:pk", paramChecker, likeHandler.GetBlogLikesHandler)
 	}
 }

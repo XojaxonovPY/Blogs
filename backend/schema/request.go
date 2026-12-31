@@ -76,3 +76,7 @@ type ImageRequestSchema struct {
 type SaveRequestSchema struct {
 	BlogRelationSchema
 }
+
+type LikeRequestSchema struct {
+	BlogId uint `json:"blog_id" binding:"required"`
+}

@@ -40,6 +40,8 @@ definitions:
         items:
           $ref: '#/definitions/schema.ImageResponseSchema'
         type: array
+      like_count:
+        type: integer
       tags:
         type: string
       title:
@@ -129,6 +131,18 @@ definitions:
         type: string
     required:
     - blog_id
+    type: object
+  schema.LikeRequestSchema:
+    properties:
+      blog_id:
+        type: integer
+    required:
+    - blog_id
+    type: object
+  schema.LikeResponseSchema:
+    properties:
+      user:
+        $ref: '#/definitions/schema.RelationUserSchema'
     type: object
   schema.LoginSchema:
     properties:
@@ -253,6 +267,40 @@ info:
   title: Blog API
   version: "1.0"
 paths:
+  /api/v1/create/like:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.LikeRequestSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Like
   /change/password:
     post:
       consumes:
@@ -597,6 +645,35 @@ paths:
       - BearerAuth: []
       tags:
       - Blog
+  /get/blog/likes/{pk}:
+    get:
+      parameters:
+      - description: Enter blog id
+        in: path
+        name: pk
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/schema.LikeResponseSchema'
+            type: array
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Like
   /get/followers:
     get:
       parameters:

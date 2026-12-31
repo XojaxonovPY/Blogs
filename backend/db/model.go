@@ -83,12 +83,14 @@ type Session struct {
 type Blog struct {
 	IdColum
 	TimeColumns
-	Title    string       `gorm:"type:varchar(155);not null"`
-	Content  string       `gorm:"type:text;not null"`
-	Tags     *string      `gorm:"type:char(65)"`
-	AuthorId uint         `gorm:"not null;index"`
-	Author   *User        `gorm:"foreignKey:AuthorId;constraint:OnDelete:CASCADE"`
-	Images   *[]BlogImage `gorm:"foreignKey:BlogId"`
+	Title     string      `gorm:"type:varchar(155);not null"`
+	Content   string      `gorm:"type:text;not null"`
+	Tags      *string     `gorm:"type:char(65)"`
+	LikeCount uint        `gorm:"default:0"`
+	AuthorId  uint        `gorm:"not null;index"`
+	Author    *User       `gorm:"foreignKey:AuthorId;constraint:OnDelete:CASCADE"`
+	Images    []BlogImage `gorm:"foreignKey:BlogId"`
+	Likes     []Like      `gorm:"foreignKey:BlogId"`
 }
 
 type BlogComment struct {
@@ -114,4 +116,15 @@ type BlogSave struct {
 	UserId uint  `gorm:"not null;uniqueIndex"`
 	Blog   *Blog `gorm:"foreignKey:BlogId;constraint:OnDelete:CASCADE"`
 	User   *User `gorm:"foreignKey:UserId;constraint:OnDelete:CASCADE"`
+}
+
+type Like struct {
+	UserId uint  `gorm:"primaryKey"`
+	BlogId uint  `gorm:"primaryKey"`
+	User   *User `gorm:"foreignKey:UserId;constraint:OnDelete:CASCADE"`
+	Blog   *Blog `gorm:"foreignKey:BlogId;constraint:OnDelete:CASCADE"`
+}
+
+func (Like) TableName() string {
+	return "likes"
 }

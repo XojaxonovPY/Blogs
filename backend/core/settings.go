@@ -42,12 +42,16 @@ func getEnv(key string, defaultValue string) string {
 }
 func LoadConfig() *Config {
 	_ = godotenv.Load()
-	var dbPath string = fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local",
+	var dbPath string = fmt.Sprintf(
+		"%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Localtimeout=%ss&readTimeout=%ss&writeTimeout=%ss",
 		getEnv("DB_USER", "root"),
 		getEnv("DB_PASSWORD", "password"),
 		getEnv("DB_HOST", "localhost"),
 		getEnv("DB_PORT", "3306"),
 		getEnv("DB_NAME", "blog_db"),
+		getEnv("DB_TIME", "5"),
+		getEnv("DB_TIME", "5"),
+		getEnv("DB_TIME", "5"),
 	)
 	config := &Config{
 		DBUrl:              dbPath,

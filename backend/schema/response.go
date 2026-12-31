@@ -37,6 +37,7 @@ type FollowerResponseSchema struct {
 type BlogResponseSchema struct {
 	Id uint `json:"id"`
 	BaseBlog
+	LikeCount uint                  `json:"like_count"`
 	AuthorId  uint                  `json:"author_id"`
 	Author    *RelationUserSchema   `json:"author,omitempty" gorm:"foreignKey:AuthorId"`
 	CreatedAt time.Time             `json:"created_at"`
@@ -72,4 +73,9 @@ type SaveResponseSchema struct {
 	BlogRelationSchema
 	Blog   *BaseBlog `json:"blog,omitempty"`
 	UserId uint      `json:"user_id"`
+}
+
+type LikeResponseSchema struct {
+	UserId uint                `json:"-"`
+	User   *RelationUserSchema `json:"user" gorm:"foreignKey:UserId"`
 }
