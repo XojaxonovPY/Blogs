@@ -529,6 +529,21 @@
                 "tags": [
                     "Blog"
                 ],
+                "parameters": [
+                    {
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "page",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -568,6 +583,19 @@
                         "name": "pk",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "page",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -774,6 +802,21 @@
                 ],
                 "tags": [
                     "Blog"
+                ],
+                "parameters": [
+                    {
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "page",
+                        "in": "query"
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -1077,9 +1120,6 @@
                 "author": {
                     "$ref": "#/definitions/schema.RelationUserSchema"
                 },
-                "author_id": {
-                    "type": "integer"
-                },
                 "content": {
                     "type": "string"
                 },
@@ -1169,9 +1209,6 @@
                 "author": {
                     "$ref": "#/definitions/schema.RelationUserSchema"
                 },
-                "author_id": {
-                    "type": "integer"
-                },
                 "blog_id": {
                     "type": "integer"
                 },
@@ -1207,13 +1244,7 @@
         },
         "schema.ImageResponseSchema": {
             "type": "object",
-            "required": [
-                "blog_id"
-            ],
             "properties": {
-                "blog_id": {
-                    "type": "integer"
-                },
                 "created_at": {
                     "type": "string"
                 },

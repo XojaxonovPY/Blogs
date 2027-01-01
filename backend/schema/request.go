@@ -80,3 +80,8 @@ type SaveRequestSchema struct {
 type LikeRequestSchema struct {
 	BlogId uint `json:"blog_id" binding:"required"`
 }
+
+type PaginationSchema struct {
+	Page  int `form:"page,default=1" binding:"min=1"`
+	Limit int `form:"limit,default=5" binding:"min=1,max=100"`
+}

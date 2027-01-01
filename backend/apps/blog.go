@@ -21,6 +21,25 @@ type BlogHandler struct {
 func NewBlogHandler(base *BaseHandler, filePath *core.FilePaths) *BlogHandler {
 	return &BlogHandler{BaseHandler: *base, FilePath: filePath}
 }
+func fullPathImage(c *gin.Context, filePath string) string {
+	scheme := "http"
+	if c.Request.TLS != nil || c.GetHeader("X-Forwarded-Proto") == "https" {
+		scheme = "https"
+	}
+	fullURL := fmt.Sprintf("%s://%s/%s", scheme, c.Request.Host, filePath)
+	return fullURL
+}
+
+func (b BlogHandler) parseBlogImages(c *gin.Context, blogs []schema.BlogResponseSchema) {
+	for i := range blogs {
+		if blogs[i].Images != nil {
+			images := blogs[i].Images
+			for j := range images {
+				images[j].Url = fullPathImage(c, images[j].Url)
+			}
+		}
+	}
+}
 
 // CreateBlogHandler godoc
 // @Tags         Blog
@@ -93,24 +112,22 @@ func (b *BlogHandler) UpdateBlogHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, schema.MessageResponseSchema{Status: true, Message: "Blog is updated successfully"})
 }
 
-func fullPathImage(c *gin.Context, filePath string) string {
-	scheme := "http"
-	if c.Request.TLS != nil || c.GetHeader("X-Forwarded-Proto") == "https" {
-		scheme = "https"
-	}
-	fullURL := fmt.Sprintf("%s://%s/%s", scheme, c.Request.Host, filePath)
-	return fullURL
-}
-
 // GetAllBlogsHandler godoc
 // @Tags         Blog
 // @Produce      json
+// @Param 		 params query schema.PaginationSchema false "Pagination parameters"
 // @Security 	 BearerAuth
 // @Success      200 {array} schema.BlogResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/all/blogs [get]
 func (b *BlogHandler) GetAllBlogsHandler(c *gin.Context) {
+	paginator := schema.PaginationSchema{}
 	response := []schema.BlogResponseSchema{}
+	if err := c.ShouldBindQuery(&paginator); err != nil {
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
+	}
+	offset := (paginator.Page - 1) * paginator.Limit
+
 	res := b.DBWithCtx(c).Model(db.Blog{}).Preload("Images").Select(
 		"blogs.id",
 		"blogs.title",
@@ -121,24 +138,33 @@ func (b *BlogHandler) GetAllBlogsHandler(c *gin.Context) {
 		"users.id AS Author__id",
 		"users.username AS Author__username",
 	).Joins(db.Join("users", "id", "blogs.author_id")).
-		Order("blogs.created_at DESC").Find(&response)
+		Limit(paginator.Limit).Offset(offset).Order("blogs.created_at DESC").Find(&response)
 	if err := res.Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
+	b.parseBlogImages(c, response)
 	c.JSON(http.StatusOK, response)
 }
 
 // GetUserBlogsHandler godoc
 // @Tags         Blog
 // @Produce      json
+// @Param 		 params query schema.PaginationSchema false "Pagination parameters"
 // @Security 	 BearerAuth
 // @Success      200 {array} schema.BlogResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/user/blogs [get]
 func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
 	userId := c.MustGet("user_id").(uint)
+	paginator := schema.PaginationSchema{}
 	response := []schema.BlogResponseSchema{}
+	if err := c.ShouldBindQuery(&paginator); err != nil {
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
+		return
+	}
+	offset := (paginator.Page - 1) * paginator.Limit
+
 	res := b.DBWithCtx(c).Model(&db.Blog{}).Preload("Images").Select(
 		"blogs.id",
 		"blogs.author_id",
@@ -149,11 +175,13 @@ func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
 		"users.id AS Author__id",
 		"users.username AS Author__username",
 	).Joins(db.Join("users", "id", "blogs.author_id")).
-		Where("author_id=?", userId).Order("blogs.created_at DESC").Find(&response)
+		Where("author_id=?", userId).Limit(paginator.Limit).Offset(offset).
+		Order("blogs.created_at DESC").Find(&response)
 	if err := res.Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
+	b.parseBlogImages(c, response)
 	c.JSON(http.StatusOK, response)
 }
 
@@ -184,6 +212,8 @@ func (b *BlogHandler) GetBlogHandler(c *gin.Context) {
 		_ = c.Error(err)
 		return
 	}
+	blogs := []schema.BlogResponseSchema{blog}
+	b.parseBlogImages(c, blogs)
 	c.JSON(http.StatusOK, blog)
 }
 
@@ -226,13 +256,21 @@ func (b *BlogHandler) CreateCommentHandler(c *gin.Context) {
 // @Tags         Blog
 // @Produce      json
 // @Param        pk path int true "Send blog input"
+// @Param 		 params query schema.PaginationSchema false "Pagination parameters"
 // @Security 	 BearerAuth
 // @Success      200 {array} schema.CommentResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/blog/comments/{pk} [get]
 func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
 	comments := &[]db.BlogComment{}
+	paginator := schema.PaginationSchema{}
 	pk := c.MustGet("pk").(uint)
+	if err := c.ShouldBindQuery(&paginator); err != nil {
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
+		return
+	}
+	offset := (paginator.Page - 1) * paginator.Limit
+
 	err := b.DBWithCtx(c).Select(
 		"blog_comments.id",
 		"blog_comments.blog_id",
@@ -241,8 +279,8 @@ func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
 		"users.username as Author__username",
 		"users.id as Author__id",
 	).Joins(db.Join("users", "id", "blog_comments.author_id")).
-		Where("blog_id=?", pk).
-		Find(comments).Error
+		Where("blog_id=?", pk).Limit(paginator.Limit).
+		Offset(offset).Find(comments).Error
 	if err != nil {
 		_ = c.Error(err)
 		return
@@ -254,7 +292,7 @@ func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
 			BlogId:   comment.BlogId,
 			AuthorId: comment.AuthorId,
 			Content:  comment.Content,
-			Author: schema.RelationUserSchema{
+			Author: &schema.RelationUserSchema{
 				Id:       comment.Author.Id,
 				Username: comment.Author.Username,
 			},
@@ -322,8 +360,7 @@ func (b *BlogHandler) CreateImageHandler(c *gin.Context) {
 	}
 	resp := schema.ImageResponseSchema{
 		Id:        newImage.Id,
-		BlogId:    newImage.BlogId,
-		ImageUrl:  fullPathImage(c, savePath),
+		Url:       fullPathImage(c, savePath),
 		CreatedAt: newImage.CreatedAt,
 		UpdatedAt: newImage.UpdatedAt,
 	}

@@ -38,7 +38,7 @@ type BlogResponseSchema struct {
 	Id uint `json:"id"`
 	BaseBlog
 	LikeCount uint                  `json:"like_count"`
-	AuthorId  uint                  `json:"author_id"`
+	AuthorId  uint                  `json:"-"`
 	Author    *RelationUserSchema   `json:"author,omitempty" gorm:"foreignKey:AuthorId"`
 	CreatedAt time.Time             `json:"created_at"`
 	Images    []ImageResponseSchema `json:"images,omitempty" gorm:"foreignKey:BlogId"`
@@ -46,16 +46,16 @@ type BlogResponseSchema struct {
 
 type CommentResponseSchema struct {
 	BlogRelationSchema
-	Id       uint               `json:"id"`
-	Content  string             `json:"content"`
-	AuthorId uint               `json:"author_id"`
-	Author   RelationUserSchema `json:"author"`
+	Id       uint                `json:"id"`
+	Content  string              `json:"content"`
+	AuthorId uint                `json:"-"`
+	Author   *RelationUserSchema `json:"author,omitempty"`
 }
 
 type ImageResponseSchema struct {
-	BlogRelationSchema
+	BlogId    uint      `json:"-"`
 	Id        uint      `json:"id"`
-	ImageUrl  string    `json:"image_url"`
+	Url       string    `json:"image_url"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }

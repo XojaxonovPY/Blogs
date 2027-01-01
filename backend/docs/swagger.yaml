@@ -28,8 +28,6 @@ definitions:
     properties:
       author:
         $ref: '#/definitions/schema.RelationUserSchema'
-      author_id:
-        type: integer
       content:
         type: string
       created_at:
@@ -92,8 +90,6 @@ definitions:
     properties:
       author:
         $ref: '#/definitions/schema.RelationUserSchema'
-      author_id:
-        type: integer
       blog_id:
         type: integer
       content:
@@ -119,8 +115,6 @@ definitions:
     type: object
   schema.ImageResponseSchema:
     properties:
-      blog_id:
-        type: integer
       created_at:
         type: string
       id:
@@ -129,8 +123,6 @@ definitions:
         type: string
       updated_at:
         type: string
-    required:
-    - blog_id
     type: object
   schema.LikeRequestSchema:
     properties:
@@ -576,6 +568,16 @@ paths:
       - Blog
   /get/all/blogs:
     get:
+      parameters:
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - in: query
+        minimum: 1
+        name: page
+        type: integer
       produces:
       - application/json
       responses:
@@ -627,6 +629,15 @@ paths:
         in: path
         name: pk
         required: true
+        type: integer
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - in: query
+        minimum: 1
+        name: page
         type: integer
       produces:
       - application/json
@@ -726,6 +737,16 @@ paths:
       - Blog
   /get/user/blogs:
     get:
+      parameters:
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - in: query
+        minimum: 1
+        name: page
+        type: integer
       produces:
       - application/json
       responses:

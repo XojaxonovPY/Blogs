@@ -535,6 +535,21 @@ const docTemplate = `{
                 "tags": [
                     "Blog"
                 ],
+                "parameters": [
+                    {
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "page",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -574,6 +589,19 @@ const docTemplate = `{
                         "name": "pk",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "page",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -780,6 +808,21 @@ const docTemplate = `{
                 ],
                 "tags": [
                     "Blog"
+                ],
+                "parameters": [
+                    {
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 1,
+                        "type": "integer",
+                        "name": "page",
+                        "in": "query"
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -1083,9 +1126,6 @@ const docTemplate = `{
                 "author": {
                     "$ref": "#/definitions/schema.RelationUserSchema"
                 },
-                "author_id": {
-                    "type": "integer"
-                },
                 "content": {
                     "type": "string"
                 },
@@ -1175,9 +1215,6 @@ const docTemplate = `{
                 "author": {
                     "$ref": "#/definitions/schema.RelationUserSchema"
                 },
-                "author_id": {
-                    "type": "integer"
-                },
                 "blog_id": {
                     "type": "integer"
                 },
@@ -1213,13 +1250,7 @@ const docTemplate = `{
         },
         "schema.ImageResponseSchema": {
             "type": "object",
-            "required": [
-                "blog_id"
-            ],
             "properties": {
-                "blog_id": {
-                    "type": "integer"
-                },
                 "created_at": {
                     "type": "string"
                 },
