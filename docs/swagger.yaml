@@ -1,0 +1,920 @@
+basePath: /api/v1
+definitions:
+  schema.BaseBlog:
+    properties:
+      content:
+        type: string
+      tags:
+        type: string
+      title:
+        type: string
+    required:
+    - content
+    - title
+    type: object
+  schema.BlogRequestSchema:
+    properties:
+      content:
+        type: string
+      tags:
+        type: string
+      title:
+        type: string
+    required:
+    - content
+    - title
+    type: object
+  schema.BlogResponseSchema:
+    properties:
+      author:
+        $ref: '#/definitions/schema.RelationUserSchema'
+      content:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      images:
+        items:
+          $ref: '#/definitions/schema.ImageResponseSchema'
+        type: array
+      like_count:
+        type: integer
+      tags:
+        type: string
+      title:
+        type: string
+    required:
+    - content
+    - title
+    type: object
+  schema.BlogUpdateSchema:
+    properties:
+      content:
+        type: string
+      tags:
+        type: string
+      title:
+        type: string
+    type: object
+  schema.ChangePasswordSchema:
+    properties:
+      new_password:
+        maxLength: 20
+        minLength: 4
+        type: string
+      old_password:
+        maxLength: 20
+        minLength: 4
+        type: string
+      verify_password:
+        maxLength: 20
+        minLength: 4
+        type: string
+    required:
+    - new_password
+    - old_password
+    - verify_password
+    type: object
+  schema.CommentRequestSchema:
+    properties:
+      blog_id:
+        type: integer
+      content:
+        type: string
+    required:
+    - blog_id
+    - content
+    type: object
+  schema.CommentResponseSchema:
+    properties:
+      author:
+        $ref: '#/definitions/schema.RelationUserSchema'
+      blog_id:
+        type: integer
+      content:
+        type: string
+      id:
+        type: integer
+    required:
+    - blog_id
+    type: object
+  schema.FollowerRequestSchema:
+    properties:
+      following_id:
+        type: integer
+    required:
+    - following_id
+    type: object
+  schema.FollowerResponseSchema:
+    properties:
+      users:
+        items:
+          $ref: '#/definitions/schema.RelationUserSchema'
+        type: array
+    type: object
+  schema.ImageResponseSchema:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      image_url:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  schema.LikeRequestSchema:
+    properties:
+      blog_id:
+        type: integer
+    required:
+    - blog_id
+    type: object
+  schema.LikeResponseSchema:
+    properties:
+      user:
+        $ref: '#/definitions/schema.RelationUserSchema'
+    type: object
+  schema.LoginSchema:
+    properties:
+      email:
+        type: string
+      password:
+        maxLength: 20
+        minLength: 4
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  schema.MessageResponseSchema:
+    properties:
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  schema.RegisterSchema:
+    properties:
+      email:
+        type: string
+      first_name:
+        type: string
+      last_name:
+        type: string
+      password:
+        maxLength: 20
+        minLength: 4
+        type: string
+      username:
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  schema.RelationUserSchema:
+    properties:
+      id:
+        type: integer
+      username:
+        type: string
+    type: object
+  schema.SaveRequestSchema:
+    properties:
+      blog_id:
+        type: integer
+    required:
+    - blog_id
+    type: object
+  schema.SaveResponseSchema:
+    properties:
+      blog:
+        $ref: '#/definitions/schema.BaseBlog'
+      blog_id:
+        type: integer
+      id:
+        type: integer
+      user_id:
+        type: integer
+    required:
+    - blog_id
+    type: object
+  schema.TokenResponseSchema:
+    properties:
+      access_token:
+        type: string
+      refresh_token:
+        type: string
+      type:
+        type: string
+    type: object
+  schema.UserResponseSchema:
+    properties:
+      bio:
+        type: string
+      city_id:
+        type: integer
+      email:
+        type: string
+      first_name:
+        type: string
+      id:
+        type: integer
+      last_login:
+        type: string
+      last_name:
+        type: string
+      reputation:
+        type: integer
+      role:
+        enum:
+        - '''client'''
+        - '''admin'''
+        type: string
+      username:
+        type: string
+    required:
+    - username
+    type: object
+  schema.VerifyCodeSchema:
+    properties:
+      code:
+        type: string
+    required:
+    - code
+    type: object
+host: localhost:8000
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: Blog API
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Blog API
+  version: "1.0"
+paths:
+  /api/v1/create/like:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.LikeRequestSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Like
+  /change/password:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.ChangePasswordSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - User
+  /create/blog:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.BlogRequestSchema'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.BlogResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /create/blog/comment:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.CommentRequestSchema'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.CommentResponseSchema'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /create/blog/image:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Post sarlavhasi
+        in: formData
+        name: blog_id
+        required: true
+        type: string
+      - description: Post rasmi
+        in: formData
+        name: image
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.ImageResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /create/blog/save:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.SaveRequestSchema'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.SaveResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /create/follower:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.FollowerRequestSchema'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Follower
+  /delete/blog/comment/{pk}:
+    delete:
+      parameters:
+      - description: Comment id input
+        in: path
+        name: pk
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /delete/following/{pk}:
+    delete:
+      parameters:
+      - description: Following ID
+        in: path
+        name: pk
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Follower
+  /delete/user/blog/save/{pk}:
+    delete:
+      parameters:
+      - description: Body
+        in: path
+        name: pk
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /get/all/blogs:
+    get:
+      parameters:
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - in: query
+        minimum: 1
+        name: page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/schema.BlogResponseSchema'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /get/blog/{pk}:
+    get:
+      parameters:
+      - description: Blog id
+        in: path
+        name: pk
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /get/blog/comments/{pk}:
+    get:
+      parameters:
+      - description: Send blog input
+        in: path
+        name: pk
+        required: true
+        type: integer
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - in: query
+        minimum: 1
+        name: page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/schema.CommentResponseSchema'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /get/blog/likes/{pk}:
+    get:
+      parameters:
+      - description: Enter blog id
+        in: path
+        name: pk
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/schema.LikeResponseSchema'
+            type: array
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Like
+  /get/followers:
+    get:
+      parameters:
+      - description: Type (followers,following)
+        in: query
+        name: type
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.FollowerResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Follower
+  /get/user/blog/saves:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/schema.SaveResponseSchema'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /get/user/blogs:
+    get:
+      parameters:
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - in: query
+        minimum: 1
+        name: page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/schema.BlogResponseSchema'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.LoginSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.TokenResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      tags:
+      - Auth
+  /register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.VerifyCodeSchema'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.UserResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      tags:
+      - Auth
+  /send/verify/code:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.RegisterSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      tags:
+      - Auth
+  /update/blog/{pk}:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Blog id
+        in: path
+        name: pk
+        required: true
+        type: integer
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.BlogUpdateSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Blog
+  /user:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.UserResponseSchema'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - User
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
