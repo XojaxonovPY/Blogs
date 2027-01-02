@@ -28,7 +28,7 @@ func ErrorHandler() gin.HandlerFunc {
 				c.JSON(http.StatusBadRequest, gin.H{"status": false, "message": err.Error()})
 			default:
 				slog.Error("StatusInternalServerError", slog.String("error", err.Error()))
-				c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "internal server error"})
+				c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Internal server error"})
 			}
 		}
 	}

@@ -22,34 +22,30 @@ type UserResponseSchema struct {
 }
 
 type MessageResponseSchema struct {
-	Status  bool
-	Message string
+	Status  bool   `json:"status"`
+	Message string `json:"message"`
 }
 
 type RelationUserSchema struct {
 	Id       uint   `json:"id"`
 	Username string `json:"username"`
 }
-type FollowerResponseSchema struct {
-	Users []RelationUserSchema `json:"users"`
-}
 
 type BlogResponseSchema struct {
 	Id uint `json:"id"`
 	BaseBlog
-	LikeCount uint                  `json:"like_count"`
-	AuthorId  uint                  `json:"-"`
-	Author    *RelationUserSchema   `json:"author,omitempty" gorm:"foreignKey:AuthorId"`
+	LikeCount uint `json:"like_count"`
+	//AuthorId  uint                  `json:"-"`
+	Author    *RelationUserSchema   `json:"author,omitempty" gorm:"embedded;embeddedPrefix:Author__"`
 	CreatedAt time.Time             `json:"created_at"`
 	Images    []ImageResponseSchema `json:"images,omitempty" gorm:"foreignKey:BlogId"`
 }
 
 type CommentResponseSchema struct {
 	BlogRelationSchema
-	Id       uint                `json:"id"`
-	Content  string              `json:"content"`
-	AuthorId uint                `json:"-"`
-	Author   *RelationUserSchema `json:"author,omitempty"`
+	Id      uint                `json:"id"`
+	Content string              `json:"content"`
+	Author  *RelationUserSchema `json:"author,omitempty"`
 }
 
 type ImageResponseSchema struct {
@@ -69,13 +65,11 @@ func (u RelationUserSchema) TableName() string {
 }
 
 type SaveResponseSchema struct {
-	Id uint `json:"id"`
 	BlogRelationSchema
 	Blog   *BaseBlog `json:"blog,omitempty"`
 	UserId uint      `json:"user_id"`
 }
 
 type LikeResponseSchema struct {
-	UserId uint                `json:"-"`
-	User   *RelationUserSchema `json:"user" gorm:"foreignKey:UserId"`
+	User *RelationUserSchema `json:"user" gorm:"embedded;embeddedPrefix:User__"`
 }

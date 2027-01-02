@@ -49,6 +49,7 @@ func (b BlogHandler) parseBlogImages(c *gin.Context, blogs []schema.BlogResponse
 // @Security 	 BearerAuth
 // @Success      201 {object} schema.BlogResponseSchema
 // @Failure      400 {object} schema.MessageResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      409 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /create/blog [post]
@@ -74,7 +75,6 @@ func (b *BlogHandler) CreateBlogHandler(c *gin.Context) {
 		Title:     blog.Title,
 		Content:   blog.Content,
 		Tags:      blog.Tags,
-		AuthorId:  blog.AuthorId,
 		CreatedAt: blog.CreatedAt,
 	}
 	c.JSON(http.StatusCreated, res)
@@ -88,9 +88,11 @@ func (b *BlogHandler) CreateBlogHandler(c *gin.Context) {
 // @Param        request body schema.BlogUpdateSchema true "Body"
 // @Security 	 BearerAuth
 // @Success      200 {object} schema.MessageResponseSchema
-// @Failure      404 {object} schema.MessageResponseSchema
 // @Failure      400 {object} schema.MessageResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
+// @Failure      404 {object} schema.MessageResponseSchema
 // @Failure      409 {object} schema.MessageResponseSchema
+// @Failure      422 {object} schema.MessageResponseSchema
 // @Router 		 /update/blog/{pk} [patch]
 func (b *BlogHandler) UpdateBlogHandler(c *gin.Context) {
 	payload := schema.BlogUpdateSchema{}
@@ -118,6 +120,8 @@ func (b *BlogHandler) UpdateBlogHandler(c *gin.Context) {
 // @Param 		 params query schema.PaginationSchema false "Pagination parameters"
 // @Security 	 BearerAuth
 // @Success      200 {array} schema.BlogResponseSchema
+// @Failure      400 {object} schema.MessageResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/all/blogs [get]
 func (b *BlogHandler) GetAllBlogsHandler(c *gin.Context) {
@@ -133,7 +137,6 @@ func (b *BlogHandler) GetAllBlogsHandler(c *gin.Context) {
 		"blogs.title",
 		"blogs.content",
 		"blogs.tags",
-		"blogs.author_id",
 		"blogs.like_count",
 		"users.id AS Author__id",
 		"users.username AS Author__username",
@@ -153,6 +156,8 @@ func (b *BlogHandler) GetAllBlogsHandler(c *gin.Context) {
 // @Param 		 params query schema.PaginationSchema false "Pagination parameters"
 // @Security 	 BearerAuth
 // @Success      200 {array} schema.BlogResponseSchema
+// @Failure      400 {object} schema.MessageResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/user/blogs [get]
 func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
@@ -167,7 +172,6 @@ func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
 
 	res := b.DBWithCtx(c).Model(&db.Blog{}).Preload("Images").Select(
 		"blogs.id",
-		"blogs.author_id",
 		"blogs.title",
 		"blogs.content",
 		"blogs.tags",
@@ -191,7 +195,9 @@ func (b *BlogHandler) GetUserBlogsHandler(c *gin.Context) {
 // @Param        pk path int true "Blog id"
 // @Security 	 BearerAuth
 // @Success      200 {object} schema.MessageResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      404 {object} schema.MessageResponseSchema
+// @Failure      422 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/blog/{pk} [get]
 func (b *BlogHandler) GetBlogHandler(c *gin.Context) {
@@ -200,7 +206,6 @@ func (b *BlogHandler) GetBlogHandler(c *gin.Context) {
 	if err := b.DBWithCtx(c).Model(&db.Blog{}).
 		Preload("Images").Select(
 		"blogs.id",
-		"blogs.author_id",
 		"blogs.title",
 		"blogs.content",
 		"blogs.tags",
@@ -224,6 +229,8 @@ func (b *BlogHandler) GetBlogHandler(c *gin.Context) {
 // @Param        request body schema.CommentRequestSchema true "Body"
 // @Security 	 BearerAuth
 // @Success      201 {object} schema.CommentResponseSchema
+// @Failure      400 {object} schema.MessageResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      409 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /create/blog/comment [post]
@@ -244,10 +251,9 @@ func (b *BlogHandler) CreateCommentHandler(c *gin.Context) {
 		return
 	}
 	response := schema.CommentResponseSchema{
-		Id:       comment.Id,
-		BlogId:   comment.BlogId,
-		AuthorId: comment.AuthorId,
-		Content:  comment.Content,
+		Id:      comment.Id,
+		BlogId:  comment.BlogId,
+		Content: comment.Content,
 	}
 	c.JSON(http.StatusCreated, response)
 }
@@ -259,6 +265,9 @@ func (b *BlogHandler) CreateCommentHandler(c *gin.Context) {
 // @Param 		 params query schema.PaginationSchema false "Pagination parameters"
 // @Security 	 BearerAuth
 // @Success      200 {array} schema.CommentResponseSchema
+// @Failure      400 {object} schema.MessageResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
+// @Failure      422 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/blog/comments/{pk} [get]
 func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
@@ -288,10 +297,9 @@ func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
 	res_comments := make([]schema.CommentResponseSchema, 0, len(*comments))
 	for _, comment := range *comments {
 		res_comments = append(res_comments, schema.CommentResponseSchema{
-			Id:       comment.Id,
-			BlogId:   comment.BlogId,
-			AuthorId: comment.AuthorId,
-			Content:  comment.Content,
+			Id:      comment.Id,
+			BlogId:  comment.BlogId,
+			Content: comment.Content,
 			Author: &schema.RelationUserSchema{
 				Id:       comment.Author.Id,
 				Username: comment.Author.Username,
@@ -306,7 +314,9 @@ func (b *BlogHandler) GetBlogCommentsHandler(c *gin.Context) {
 // @Param        pk path int true "Comment id input"
 // @Security 	 BearerAuth
 // @Success      204 "No content"
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      404 {object} schema.MessageResponseSchema
+// @Failure      422 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /delete/blog/comment/{pk} [delete]
 func (b *BlogHandler) DeleteCommentHandler(c *gin.Context) {
@@ -332,8 +342,9 @@ func (b *BlogHandler) DeleteCommentHandler(c *gin.Context) {
 // @Param        blog_id       formData  string  true   "Post sarlavhasi"
 // @Param        image       formData  file    true   "Post rasmi"
 // @Success      201         {object}  schema.ImageResponseSchema
-// @Success      500         {object}  schema.MessageResponseSchema
-// @Success      400         {object}  schema.MessageResponseSchema
+// @Failure      400         {object}  schema.MessageResponseSchema
+// @Failure      401         {object}  schema.MessageResponseSchema
+// @Failure      500         {object}  schema.MessageResponseSchema
 // @Router       /create/blog/image [post]
 func (b *BlogHandler) CreateImageHandler(c *gin.Context) {
 	payload := schema.ImageRequestSchema{}
@@ -364,7 +375,7 @@ func (b *BlogHandler) CreateImageHandler(c *gin.Context) {
 		CreatedAt: newImage.CreatedAt,
 		UpdatedAt: newImage.UpdatedAt,
 	}
-	c.JSON(http.StatusOK, resp)
+	c.JSON(http.StatusCreated, resp)
 }
 
 // CreateSaveHandler godoc
@@ -375,6 +386,7 @@ func (b *BlogHandler) CreateImageHandler(c *gin.Context) {
 // @Security 	 BearerAuth
 // @Success      201 {object} schema.SaveResponseSchema
 // @Failure      400 {object} schema.MessageResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      409 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /create/blog/save [post]
@@ -394,7 +406,6 @@ func (b *BlogHandler) CreateSaveHandler(c *gin.Context) {
 		return
 	}
 	res := schema.SaveResponseSchema{
-		Id:     blog.Id,
 		BlogId: blog.BlogId,
 		UserId: blog.UserId,
 	}
@@ -406,20 +417,20 @@ func (b *BlogHandler) CreateSaveHandler(c *gin.Context) {
 // @Produce      json
 // @Security 	 BearerAuth
 // @Success      200 {array} schema.SaveResponseSchema
+// @Failure      401 {array} schema.SaveResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/user/blog/saves [get]
 func (b *BlogHandler) GetBlogSaveHandler(c *gin.Context) {
 	userId := c.MustGet("user_id").(uint)
 	blogSave := &[]db.BlogSave{}
 	res := b.DBWithCtx(c).Select(
-		"blog_saves.id",
 		"blog_saves.blog_id",
 		"blog_saves.user_id",
 		"blogs.id AS Blog__id",
 		"blogs.title AS Blog__title",
 		"blogs.content AS Blog__content",
 		"blogs.tags AS Blog__tags").
-		Joins(db.Join("blogs", "id", "blog_saves.id")).
+		Joins(db.Join("blogs", "id", "blog_saves.blog_id")).
 		Where("user_id=?", userId).Find(blogSave)
 	if err := res.Error; err != nil {
 		_ = c.Error(err)
@@ -428,7 +439,6 @@ func (b *BlogHandler) GetBlogSaveHandler(c *gin.Context) {
 	response := make([]schema.SaveResponseSchema, 0, len(*blogSave))
 	for _, save := range *blogSave {
 		response = append(response, schema.SaveResponseSchema{
-			Id:     save.Id,
 			BlogId: save.BlogId,
 			UserId: save.UserId,
 			Blog: &schema.BaseBlog{
@@ -446,14 +456,16 @@ func (b *BlogHandler) GetBlogSaveHandler(c *gin.Context) {
 // @Param        pk path int  true "Body"
 // @Security 	 BearerAuth
 // @Success      204 "No content"
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      404 {object} schema.MessageResponseSchema
+// @Failure      422 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /delete/user/blog/save/{pk} [delete]
 func (b *BlogHandler) DeleteSaveHandler(c *gin.Context) {
 	pk := c.MustGet("pk").(uint)
 	userId := c.MustGet("user_id").(uint)
 	save := &db.BlogSave{}
-	res := b.DBWithCtx(c).Model(save).Where("id=? AND user_id=?", pk, userId).Delete(save)
+	res := b.DBWithCtx(c).Model(save).Where("blog_id=? AND user_id=?", pk, userId).Delete(save)
 	if err := res.Error; err != nil {
 		slog.Error(err.Error())
 		c.JSON(http.StatusInternalServerError, schema.MessageResponseSchema{Status: false, Message: err.Error()})

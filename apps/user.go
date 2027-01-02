@@ -23,7 +23,9 @@ func NewUserHandler(base *BaseHandler) *UserHandler {
 // @Produce      json
 // @Security 	 BearerAuth
 // @Success      200 {object} schema.UserResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      404 {object} schema.MessageResponseSchema
+// @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /user [get]
 func (u *UserHandler) GetUserHandler(c *gin.Context) {
 	userId, exists := c.Get("user_id")
@@ -56,6 +58,8 @@ func (u *UserHandler) GetUserHandler(c *gin.Context) {
 // @Param        request body schema.ChangePasswordSchema true "Body"
 // @Security 	 BearerAuth
 // @Success      200 {object} schema.MessageResponseSchema
+// @Failure      400 {object} schema.MessageResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      404 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /change/password [post]

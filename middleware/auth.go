@@ -2,7 +2,6 @@ package middleware
 
 import (
 	"backend/service"
-	"log/slog"
 	"net/http"
 	"strings"
 
@@ -21,7 +20,7 @@ func (m Middleware) AuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" || !strings.HasPrefix(authHeader, "Bearer ") {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"status": false, "message": "token not found"})
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"status": false, "message": "Token not found"})
 			return
 		}
 
@@ -29,7 +28,6 @@ func (m Middleware) AuthMiddleware() gin.HandlerFunc {
 		claims, err := m.TokenService.VerifyToken(tokenStr)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"status": false, "message": err.Error()})
-			slog.Error("Token verification error: %v")
 			return
 		}
 

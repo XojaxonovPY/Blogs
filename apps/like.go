@@ -27,8 +27,9 @@ func NewLikeHandler(base *BaseHandler) *LikeHandler {
 // @Success      201 {object} schema.MessageResponseSchema
 // @Success      200 {object} schema.MessageResponseSchema
 // @Failure      400 {object} schema.MessageResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
-// @Router 		 /api/v1/create/like [post]
+// @Router 		 /create/like [post]
 func (l *LikeHandler) CreateOrDeleteLikeHandler(c *gin.Context) {
 	payload := schema.LikeRequestSchema{}
 	userId := c.MustGet("user_id").(uint)
@@ -90,6 +91,7 @@ func (l *LikeHandler) CreateOrDeleteLikeHandler(c *gin.Context) {
 // @Param        pk path int true "Enter blog id"
 // @Security 	 BearerAuth
 // @Success      200 {array} schema.LikeResponseSchema
+// @Failure      401 {object} schema.MessageResponseSchema
 // @Failure      422 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router 		 /get/blog/likes/{pk} [get]
@@ -98,7 +100,6 @@ func (l *LikeHandler) GetBlogLikesHandler(c *gin.Context) {
 	response := []schema.LikeResponseSchema{}
 	if err := l.DBWithCtx(c).Select(
 		"likes.blog_id",
-		"likes.user_id",
 		"users.id as User__id",
 		"users.username as User__username").
 		Joins(db.Join("users", "id", "likes.user_id")).

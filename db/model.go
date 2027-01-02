@@ -29,34 +29,13 @@ type User struct {
 	Reputation uint32     `gorm:"default:0"`
 	Role       RoleType   `gorm:"type:char(36);index;default:'client'"`
 	LastLogin  *time.Time `gorm:"type:timestamp;not null"`
-	CityID     *uint      `gorm:"index"`
-	City       *City      `gorm:"foreignKey:CityID;constraint:OnDelete:SET NULL"`
-	Badges     []*Badge   `gorm:"many2many:user_badges;constraint:OnDelete:CASCADE;"`
-}
-
-type City struct {
-	IdColum
-	Name string `gorm:"unique" json:"name"`
-}
-
-func (City) TableName() string {
-	return "cities"
 }
 
 type Follow struct {
-	IdColum
-	TimeColumns
-	FollowerId  uint  `gorm:"not null;index"`
+	FollowerId  uint  `gorm:"primaryKey"`
 	Follower    *User `gorm:"foreignKey:FollowerId;constraint:OnDelete:CASCADE"`
-	FollowingId uint  `gorm:"not null;index"`
+	FollowingId uint  `gorm:"primaryKey"`
 	Following   *User `gorm:"foreignKey:FollowingId;constraint:OnDelete:CASCADE"`
-}
-
-type Badge struct {
-	IdColum
-	Name        string `gorm:"type:varchar(125);not null"`
-	Description string `gorm:"type:text"`
-	Users       []User `gorm:"many2many:user_badges" json:"users,omitempty"`
 }
 
 type Notification struct {
@@ -111,9 +90,8 @@ type BlogImage struct {
 }
 
 type BlogSave struct {
-	IdColum
-	BlogId uint  `gorm:"not null"`
-	UserId uint  `gorm:"not null;uniqueIndex"`
+	BlogId uint  `gorm:"primaryKey"`
+	UserId uint  `gorm:"primaryKey"`
 	Blog   *Blog `gorm:"foreignKey:BlogId;constraint:OnDelete:CASCADE"`
 	User   *User `gorm:"foreignKey:UserId;constraint:OnDelete:CASCADE"`
 }

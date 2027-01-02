@@ -27,7 +27,9 @@ definitions:
   schema.BlogResponseSchema:
     properties:
       author:
-        $ref: '#/definitions/schema.RelationUserSchema'
+        allOf:
+        - $ref: '#/definitions/schema.RelationUserSchema'
+        description: AuthorId  uint                  `json:"-"`
       content:
         type: string
       created_at:
@@ -105,13 +107,6 @@ definitions:
         type: integer
     required:
     - following_id
-    type: object
-  schema.FollowerResponseSchema:
-    properties:
-      users:
-        items:
-          $ref: '#/definitions/schema.RelationUserSchema'
-        type: array
     type: object
   schema.ImageResponseSchema:
     properties:
@@ -194,8 +189,6 @@ definitions:
         $ref: '#/definitions/schema.BaseBlog'
       blog_id:
         type: integer
-      id:
-        type: integer
       user_id:
         type: integer
     required:
@@ -259,40 +252,6 @@ info:
   title: Blog API
   version: "1.0"
 paths:
-  /api/v1/create/like:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: Body
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/schema.LikeRequestSchema'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/schema.MessageResponseSchema'
-        "201":
-          description: Created
-          schema:
-            $ref: '#/definitions/schema.MessageResponseSchema'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/schema.MessageResponseSchema'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/schema.MessageResponseSchema'
-      security:
-      - BearerAuth: []
-      tags:
-      - Like
   /change/password:
     post:
       consumes:
@@ -309,6 +268,14 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "404":
@@ -345,6 +312,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "409":
           description: Conflict
           schema:
@@ -375,6 +346,14 @@ paths:
           description: Created
           schema:
             $ref: '#/definitions/schema.CommentResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "409":
           description: Conflict
           schema:
@@ -413,6 +392,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
           description: Internal Server Error
           schema:
@@ -441,6 +424,10 @@ paths:
             $ref: '#/definitions/schema.SaveResponseSchema'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "409":
@@ -477,8 +464,8 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
-        "404":
-          description: Not Found
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "409":
@@ -493,6 +480,44 @@ paths:
       - BearerAuth: []
       tags:
       - Follower
+  /create/like:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.LikeRequestSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - Like
   /delete/blog/comment/{pk}:
     delete:
       parameters:
@@ -504,8 +529,16 @@ paths:
       responses:
         "204":
           description: No content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "422":
+          description: Unprocessable Entity
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
@@ -527,12 +560,16 @@ paths:
       responses:
         "204":
           description: No content
-        "400":
-          description: Bad Request
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "422":
+          description: Unprocessable Entity
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
@@ -554,8 +591,16 @@ paths:
       responses:
         "204":
           description: No content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "422":
+          description: Unprocessable Entity
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
@@ -587,6 +632,14 @@ paths:
             items:
               $ref: '#/definitions/schema.BlogResponseSchema'
             type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
           description: Internal Server Error
           schema:
@@ -610,8 +663,16 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "422":
+          description: Unprocessable Entity
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
@@ -648,6 +709,18 @@ paths:
             items:
               $ref: '#/definitions/schema.CommentResponseSchema'
             type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
           description: Internal Server Error
           schema:
@@ -673,6 +746,10 @@ paths:
             items:
               $ref: '#/definitions/schema.LikeResponseSchema'
             type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "422":
           description: Unprocessable Entity
           schema:
@@ -699,9 +776,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/schema.FollowerResponseSchema'
+            items:
+              $ref: '#/definitions/schema.RelationUserSchema'
+            type: array
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "404":
@@ -723,6 +806,12 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            items:
+              $ref: '#/definitions/schema.SaveResponseSchema'
+            type: array
+        "401":
+          description: Unauthorized
           schema:
             items:
               $ref: '#/definitions/schema.SaveResponseSchema'
@@ -756,6 +845,14 @@ paths:
             items:
               $ref: '#/definitions/schema.BlogResponseSchema'
             type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
           description: Internal Server Error
           schema:
@@ -784,10 +881,6 @@ paths:
             $ref: '#/definitions/schema.TokenResponseSchema'
         "400":
           description: Bad Request
-          schema:
-            $ref: '#/definitions/schema.MessageResponseSchema'
-        "404":
-          description: Not Found
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
@@ -850,6 +943,10 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
           description: Internal Server Error
           schema:
@@ -883,12 +980,20 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "404":
           description: Not Found
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "409":
           description: Conflict
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "422":
+          description: Unprocessable Entity
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
       security:
@@ -904,8 +1009,16 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/schema.UserResponseSchema'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
       security:

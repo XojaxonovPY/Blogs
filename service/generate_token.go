@@ -48,8 +48,7 @@ func (s *TokenService) CreateRefreshToken(userID uint) (string, error) {
 
 func (s *TokenService) getSigningToken(token *jwt.Token) (any, error) {
 	if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-
-		err := fmt.Sprintf("unexpected signature algorithm: %v", token.Header["alg"])
+		err := fmt.Sprintf("Unexpected signature algorithm: %v", token.Header["alg"])
 		slog.Error(err)
 		return nil, errors.New(err)
 	}
@@ -60,8 +59,8 @@ func (s *TokenService) VerifyToken(tokenString string) (*CustomClaims, error) {
 	token, err := jwt.ParseWithClaims(tokenString, &CustomClaims{}, s.getSigningToken)
 	if err != nil {
 		if errors.Is(err, jwt.ErrTokenExpired) {
-			slog.Error(err.Error())
-			return nil, errors.New("token expired")
+			slog.Warn(err.Error())
+			return nil, errors.New("Token expired")
 		}
 		slog.Error(err.Error())
 		return nil, err
@@ -70,5 +69,5 @@ func (s *TokenService) VerifyToken(tokenString string) (*CustomClaims, error) {
 	if claims, ok := token.Claims.(*CustomClaims); ok && token.Valid {
 		return claims, nil
 	}
-	return nil, errors.New("unusable token")
+	return nil, errors.New("Unusable token")
 }

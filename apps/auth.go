@@ -41,17 +41,19 @@ func NewAuthHandler(
 // @Param        request body schema.RegisterSchema true "Body"
 // @Success      200 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
+// @Failure      400 {object} schema.MessageResponseSchema
 // @Router       /send/verify/code [post]
-func (h *AuthHandler) VerifyCodeHandler(c *gin.Context) {
+func (a *AuthHandler) VerifyCodeHandler(c *gin.Context) {
 	var payload schema.RegisterSchema
 	ctx := c.Request.Context()
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"status": false, "message": err.Error()})
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{
+			Status: false, Message: err.Error(),
+		})
 		return
 	}
 	hashPassword, err := service.GeneratePassword(payload.Password)
 	if err != nil {
-		slog.Error(err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Failed to generate password"})
 		return
 	}
@@ -65,21 +67,30 @@ func (h *AuthHandler) VerifyCodeHandler(c *gin.Context) {
 	data, err := json.Marshal(newUser)
 	if err != nil {
 		slog.Error(err.Error())
-		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Failed to serialize user"})
+		c.JSON(http.StatusInternalServerError, schema.MessageResponseSchema{
+			Status:  false,
+			Message: "Failed to serialize user",
+		})
 		return
 	}
 	code, err := service.GenerateCode()
 	if err != nil {
 		slog.Error(err.Error())
-		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Failed to generate code"})
+		c.JSON(http.StatusInternalServerError, schema.MessageResponseSchema{
+			Status:  false,
+			Message: "Failed to generate code",
+		})
 		return
 	}
-	if err = h.RDB.Set(ctx, code, data, time.Minute*5).Err(); err != nil {
+	if err = a.RDB.Set(ctx, code, data, time.Minute*5).Err(); err != nil {
 		slog.Error(err.Error())
-		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Failed to save code"})
+		c.JSON(http.StatusInternalServerError, schema.MessageResponseSchema{
+			Status:  false,
+			Message: "Failed to save code",
+		})
 		return
 	}
-	go h.EmailService.SendVerificationCode(newUser.Email, code)
+	go a.EmailService.SendVerificationCode(newUser.Email, code)
 	message := fmt.Sprintf("Verification code sent this email:%s", newUser.Email)
 	c.JSON(http.StatusOK, gin.H{"status": true, "message": message})
 }
@@ -95,34 +106,42 @@ func (h *AuthHandler) VerifyCodeHandler(c *gin.Context) {
 // @Failure      409 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
 // @Router       /register [post]
-func (h *AuthHandler) RegisterHandler(c *gin.Context) {
+func (a *AuthHandler) RegisterHandler(c *gin.Context) {
 	payload := schema.VerifyCodeSchema{}
 	ctx := c.Request.Context()
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"status": false, "message": err.Error()})
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{
+			Status:  false,
+			Message: err.Error(),
+		})
 		return
 	}
-	val, err := h.RDB.Get(ctx, payload.Code).Bytes()
+	val, err := a.RDB.Get(ctx, payload.Code).Bytes()
 	if err != nil {
+		slog.Warn(err.Error())
 		if errors.Is(err, redis.Nil) {
-			c.JSON(http.StatusNotFound, gin.H{"status": false, "message": "Code not found"})
+			c.JSON(http.StatusNotFound, schema.MessageResponseSchema{
+				Status:  false,
+				Message: "Code not found",
+			})
 			return
 		}
-		slog.Error(err.Error())
 		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Failed to verify code"})
 		return
 	}
 	user := &db.User{}
 	if err := json.Unmarshal(val, user); err != nil {
 		slog.Error(err.Error())
-		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Error parsing datas"})
+		c.JSON(http.StatusInternalServerError, schema.MessageResponseSchema{
+			Status: false, Message: "Error parsing data",
+		})
 		return
 	}
-	if err := h.DBWithCtx(c).Create(user).Error; err != nil {
+	if err := a.DBWithCtx(c).Create(user).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
-	response := &schema.UserResponseSchema{
+	response := schema.UserResponseSchema{
 		Id:        user.Id,
 		FirstName: user.FirstName,
 		LastName:  user.LastName,
@@ -130,18 +149,23 @@ func (h *AuthHandler) RegisterHandler(c *gin.Context) {
 		Username:  user.Username,
 		Role:      string(user.Role),
 	}
-	h.RDB.Del(ctx, payload.Code)
+	a.RDB.Del(ctx, payload.Code)
 	c.JSON(http.StatusCreated, response)
 }
 
-func checkSessionUser(c *gin.Context, userID uint, updateAt time.Time, base *gorm.DB) (int, *gin.H) {
+func checkSessionUser(c *gin.Context, userID uint, updateAt time.Time, base *gorm.DB) (
+	int, *schema.MessageResponseSchema) {
 	sessions := &[]db.Session{}
 	if err := base.Find(sessions).Error; err != nil {
 		slog.Error(err.Error())
-		return http.StatusInternalServerError, &gin.H{"status": false, "message": "Failed to find sessions"}
+		return http.StatusInternalServerError, &schema.MessageResponseSchema{
+			Status: false, Message: "Failed to find sessions",
+		}
 	}
 	if len(*sessions) >= 3 {
-		return http.StatusBadRequest, &gin.H{"status": false, "message": "Sessions is more than three sessions"}
+		return http.StatusBadRequest, &schema.MessageResponseSchema{
+			Status: false, Message: "Sessions is more than three sessions",
+		}
 	}
 	ip := c.ClientIP()
 	deviceName := c.GetHeader("User-Agent")
@@ -150,7 +174,9 @@ func checkSessionUser(c *gin.Context, userID uint, updateAt time.Time, base *gor
 		err := base.Create(session).Error
 		if err != nil {
 			slog.Error(err.Error())
-			return http.StatusInternalServerError, &gin.H{"status": false, "message": "Failed to create session"}
+			return http.StatusInternalServerError, &schema.MessageResponseSchema{
+				Status: false, Message: "Failed to create session",
+			}
 		}
 	}
 	return 0, nil
@@ -164,51 +190,61 @@ func checkSessionUser(c *gin.Context, userID uint, updateAt time.Time, base *gor
 // @Success      200 {object} schema.TokenResponseSchema
 // @Failure      400 {object} schema.MessageResponseSchema
 // @Failure      500 {object} schema.MessageResponseSchema
-// @Failure      404 {object} schema.MessageResponseSchema
 // @Router       /login [post]
-func (h *AuthHandler) LoginHandler(c *gin.Context) {
+func (a *AuthHandler) LoginHandler(c *gin.Context) {
 	payload := schema.LoginSchema{}
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"status": false, "message": err.Error()})
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{
+			Status: false, Message: err.Error(),
+		})
 		return
 	}
 	user := &db.User{}
-	if err := h.DBWithCtx(c).Select("users.id", "users.password").Where("email=?", payload.Email).
-		First(user).Error; err != nil {
-		_ = c.Error(err)
+	userErr := a.DBWithCtx(c).Select("users.id", "users.password").
+		Where("users.email=?", payload.Email).First(user).Error
+	if userErr != nil {
+		_ = c.Error(userErr)
 		return
 	}
 	match, err := service.CheckPassword(payload.Password, user.Password)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Server cannot check password"})
+		c.JSON(http.StatusInternalServerError, schema.MessageResponseSchema{
+			Status: false, Message: "Server cannot check password",
+		})
 		return
 	}
 	if !match {
-		c.JSON(http.StatusBadRequest, gin.H{"status": false, "message": "Password is incorrect"})
+		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{
+			Status: false, Message: "Password is incorrect",
+		})
 		return
 	}
-	accessToken, err := h.TokenService.CreateAccessToken(user.Id)
+	accessToken, err := a.TokenService.CreateAccessToken(user.Id)
 	if err != nil {
 		slog.Error(err.Error())
-		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Failed to generate token"})
+		c.JSON(http.StatusInternalServerError, schema.MessageResponseSchema{
+			Status: false, Message: "Failed to generate token",
+		})
 		return
 	}
-	refreshToken, err := h.TokenService.CreateRefreshToken(user.Id)
+	refreshToken, err := a.TokenService.CreateRefreshToken(user.Id)
 	if err != nil {
 		slog.Error(err.Error())
-		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Failed to generate token"})
+		c.JSON(http.StatusInternalServerError, schema.MessageResponseSchema{
+			Status: false, Message: "Failed to generate token",
+		})
 		return
 	}
 	updatedAt := time.Now().UTC()
-	statusCode, message := checkSessionUser(c, user.Id, updatedAt, h.DBWithCtx(c))
+	statusCode, message := checkSessionUser(c, user.Id, updatedAt, a.DBWithCtx(c))
 	if statusCode != 0 && message != nil {
 		c.JSON(statusCode, message)
 		return
 	}
-	if err := h.BaseHandler.DBWithCtx(c).Model(user).Updates(db.User{LastLogin: &updatedAt}).Error; err != nil {
+	if err := a.BaseHandler.DBWithCtx(c).Model(user).Updates(db.User{LastLogin: &updatedAt}).Error; err != nil {
 		_ = c.Error(err)
 		return
 	}
-	response := &schema.TokenResponseSchema{AccessToken: accessToken, RefreshToken: refreshToken, Type: "Bearer"}
+	response := schema.TokenResponseSchema{AccessToken: accessToken, RefreshToken: refreshToken, Type: "Bearer"}
 	c.JSON(http.StatusOK, response)
 }
