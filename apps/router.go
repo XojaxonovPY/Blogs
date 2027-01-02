@@ -44,6 +44,7 @@ func RegisterRouters(
 	{
 		routerProtected.GET("/user", userHandler.GetUserHandler)
 		routerProtected.POST("/change/password", userHandler.ChangePasswordHandler)
+		routerProtected.PATCH("/update/user", userHandler.UpdateUserHandler)
 	}
 	{
 		routerProtected.POST("/create/follower", followHandler.CreateFollowerHandler)

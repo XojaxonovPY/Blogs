@@ -30,7 +30,7 @@ func fullPathImage(c *gin.Context, filePath string) string {
 	return fullURL
 }
 
-func (b BlogHandler) parseBlogImages(c *gin.Context, blogs []schema.BlogResponseSchema) {
+func (b *BlogHandler) parseBlogImages(c *gin.Context, blogs []schema.BlogResponseSchema) {
 	for i := range blogs {
 		if blogs[i].Images != nil {
 			images := blogs[i].Images
@@ -60,6 +60,7 @@ func (b *BlogHandler) CreateBlogHandler(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, schema.MessageResponseSchema{Status: false, Message: err.Error()})
 		return
 	}
+	payload.FormatTags()
 	blog := &db.Blog{
 		AuthorId: userId,
 		Title:    payload.Title,

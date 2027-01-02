@@ -70,12 +70,6 @@ const docTemplate = `{
                             "$ref": "#/definitions/schema.MessageResponseSchema"
                         }
                     },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/schema.MessageResponseSchema"
-                        }
-                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
@@ -1217,6 +1211,61 @@ const docTemplate = `{
                 }
             }
         },
+        "/update/user": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User"
+                ],
+                "parameters": [
+                    {
+                        "description": "Body",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/schema.UserRequestSchema"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/schema.UserResponseSchema"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/schema.MessageResponseSchema"
+                        }
+                    }
+                }
+            }
+        },
         "/user": {
             "get": {
                 "security": [
@@ -1304,12 +1353,7 @@ const docTemplate = `{
             ],
             "properties": {
                 "author": {
-                    "description": "AuthorId  uint                  ` + "`" + `json:\"-\"` + "`" + `",
-                    "allOf": [
-                        {
-                            "$ref": "#/definitions/schema.RelationUserSchema"
-                        }
-                    ]
+                    "$ref": "#/definitions/schema.RelationUserSchema"
                 },
                 "content": {
                     "type": "string"
@@ -1566,17 +1610,28 @@ const docTemplate = `{
                 }
             }
         },
-        "schema.UserResponseSchema": {
+        "schema.UserRequestSchema": {
             "type": "object",
-            "required": [
-                "username"
-            ],
             "properties": {
                 "bio": {
                     "type": "string"
                 },
-                "city_id": {
-                    "type": "integer"
+                "first_name": {
+                    "type": "string"
+                },
+                "last_name": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "schema.UserResponseSchema": {
+            "type": "object",
+            "properties": {
+                "bio": {
+                    "type": "string"
                 },
                 "email": {
                     "type": "string"

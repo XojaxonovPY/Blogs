@@ -2,16 +2,54 @@ package schema
 
 import (
 	"errors"
+	"fmt"
 	"mime/multipart"
+	"regexp"
 )
 
-type BaseAuth struct {
-	Email    string `json:"email" binding:"required,email"`
-	Password string `json:"password" binding:"required,min=4,max=20"`
+var nonAlphanumeric = regexp.MustCompile(`[^a-zA-Z0-9]+`)
+
+func clearTags(tags *string) *string {
+	if tags == nil {
+		return nil
+	}
+	clean := nonAlphanumeric.ReplaceAllString(*tags, "")
+	if clean == "" {
+		return nil
+	}
+	result := fmt.Sprintf("#%s", clean)
+	return &result
 }
+
 type RegisterSchema struct {
-	BaseUser
+	FirstName *string `json:"first_name" binding:"omitempty"`
+	LastName  *string `json:"last_name" binding:"omitempty"`
 	BaseAuth
+	Username string `json:"username" binding:"required"`
+}
+
+type UserRequestSchema struct {
+	FirstName *string `json:"first_name"`
+	LastName  *string `json:"last_name"`
+	Username  *string `json:"username"`
+	Bio       *string `json:"bio"`
+}
+
+func (u UserRequestSchema) FilterData() map[string]any {
+	updateData := make(map[string]any)
+	if u.FirstName != nil {
+		updateData["first_name"] = *u.FirstName
+	}
+	if u.LastName != nil {
+		updateData["last_name"] = *u.LastName
+	}
+	if u.Username != nil {
+		updateData["username"] = *u.Username
+	}
+	if u.Bio != nil {
+		updateData["bio"] = *u.Bio
+	}
+	return updateData
 }
 
 type LoginSchema struct {
@@ -43,6 +81,10 @@ type BlogRequestSchema struct {
 	BaseBlog
 }
 
+func (b *BlogRequestSchema) FormatTags() {
+	b.Tags = clearTags(b.Tags)
+}
+
 type BlogUpdateSchema struct {
 	Title   *string `json:"title"`
 	Content *string `json:"content"`
@@ -58,7 +100,7 @@ func (b BlogUpdateSchema) FilterFields() map[string]any {
 		updateData["content"] = *b.Content
 	}
 	if b.Tags != nil {
-		updateData["tags"] = *b.Tags
+		updateData["tags"] = clearTags(b.Tags)
 	}
 	return updateData
 }

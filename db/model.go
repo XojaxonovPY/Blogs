@@ -28,7 +28,7 @@ type User struct {
 	Bio        *string    `gorm:"type:text"`
 	Reputation uint32     `gorm:"default:0"`
 	Role       RoleType   `gorm:"type:char(36);index;default:'client'"`
-	LastLogin  *time.Time `gorm:"type:timestamp;not null"`
+	LastLogin  *time.Time `gorm:"type:timestamp"`
 }
 
 type Follow struct {

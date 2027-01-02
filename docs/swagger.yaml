@@ -27,9 +27,7 @@ definitions:
   schema.BlogResponseSchema:
     properties:
       author:
-        allOf:
-        - $ref: '#/definitions/schema.RelationUserSchema'
-        description: AuthorId  uint                  `json:"-"`
+        $ref: '#/definitions/schema.RelationUserSchema'
       content:
         type: string
       created_at:
@@ -203,12 +201,21 @@ definitions:
       type:
         type: string
     type: object
+  schema.UserRequestSchema:
+    properties:
+      bio:
+        type: string
+      first_name:
+        type: string
+      last_name:
+        type: string
+      username:
+        type: string
+    type: object
   schema.UserResponseSchema:
     properties:
       bio:
         type: string
-      city_id:
-        type: integer
       email:
         type: string
       first_name:
@@ -228,8 +235,6 @@ definitions:
         type: string
       username:
         type: string
-    required:
-    - username
     type: object
   schema.VerifyCodeSchema:
     properties:
@@ -276,10 +281,6 @@ paths:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "401":
           description: Unauthorized
-          schema:
-            $ref: '#/definitions/schema.MessageResponseSchema'
-        "404":
-          description: Not Found
           schema:
             $ref: '#/definitions/schema.MessageResponseSchema'
         "500":
@@ -1000,6 +1001,40 @@ paths:
       - BearerAuth: []
       tags:
       - Blog
+  /update/user:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/schema.UserRequestSchema'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/schema.UserResponseSchema'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/schema.MessageResponseSchema'
+      security:
+      - BearerAuth: []
+      tags:
+      - User
   /user:
     get:
       produces:
